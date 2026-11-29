@@ -45,3 +45,15 @@ python audit/probe_gradients.py /path/to/fincascade_v9.ipynb /path/to/elliptic-d
 ```
 
 The probe does not execute download, installation, reporting or live-feed cells. A trained-score parity check remains blocked by the missing checkpoint and incompatible model definitions. A current full-tree review of the separate benchmark scripts requires the missing checkout.
+
+## Phase 2 disposition
+
+These statuses refer to the new Phase 2 entry points. The attached v9 notebook is historical.
+
+1. **Fixed.** Training ends at step 29, validation ends at 34, and all model and epoch choices use validation AP. The held-out predictions were generated after each checkpoint was selected. Earlier development exposure to the final period remains a limitation.
+2. **Fixed.** Every graph includes the entire snapshot with directed edges. Features exclude the published neighborhood aggregates. Both scalers fit exclusively on fitting steps.
+3. **Removed** the historical geopolitical interpretation. **Fixed** macro gradient flow with explicit autograd through RK4. The context is now a lagged summary of the observed transaction network. A predictive benefit specific to this component remains untested.
+4. **Fixed** the excitation path, calibration population and censoring. **Removed** stochastic and early warning claims. The auxiliary cascade target remains a contemporaneous prevalence proxy. The revised audit probe exercises the shared model using real transaction features.
+5. **Removed** the flawed EvolveGCN and ROLAND comparisons. Upstream defects include detached evolved weights, treating unknowns as licit, and transferring recurrent state by row position. Phase 2 makes no claim based on the earlier ablations.
+6. **Fixed** offline and HTTP parity for the new directed snapshot endpoint and seed 42 checkpoint. **Not fixed** for the archived live simulator, drift, explanation and ONNX paths. Those paths are outside this run.
+7. **Fixed.** Missing or unexpected input fails before fitting. The Phase 2 loader requires the real archive, verifies three file digests and checks dataset dimensions and labels. There is no synthetic branch.
