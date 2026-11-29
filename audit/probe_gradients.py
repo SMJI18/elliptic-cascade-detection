@@ -1,45 +1,64 @@
-import ast, csv, io, json, zipfile, sys
-from collections import Counter
+"""Phase 2 real-data wiring and HTTP parity regression tests."""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
 import torch
-from torch import nn
-from torch.nn import functional as F
-from torch_geometric.nn import GATConv
-from torchdiffeq import odeint_adjoint
-torch.manual_seed(42)
-torch.set_num_threads(1)
-with zipfile.ZipFile(sys.argv[2]) as z:
-    def stream(name):
-        return z.open(next(k for k in z.namelist() if k.endswith('/'+name) or k==name))
-    labs=dict(list(csv.reader(io.TextIOWrapper(stream('elliptic_txs_classes.csv'))))[1:])
-    assert Counter(labs.values())=={'1':4545,'2':42019,'unknown':157205}
-    rows={}; count=0
-    for line in stream('elliptic_txs_features.csv'):
-        assert line.count(b',')==166
-        count+=1
-        tid,step,rest=line.split(b',',2)
-        if step==b'1' and len(rows)<500:rows[tid.decode()]=list(map(float,rest.split(b',')))
-    assert count==203769
-    ids={k:i for i,k in enumerate(rows)}
-    edges=[(ids[a],ids[b]) for a,b in csv.reader(io.TextIOWrapper(stream('elliptic_txs_edgelist.csv'))) if a in ids and b in ids]
-x=torch.tensor(list(rows.values()));ei=torch.tensor(edges).T.contiguous()
-cells=json.load(open(sys.argv[1]))['cells']
-for i in (6,7,8):
-    tree=ast.parse(''.join(cells[i]['source']))
-    for node in tree.body:
-        if isinstance(node,ast.ClassDef):exec(compile(ast.Module(body=[node],type_ignores=[]),'notebook','exec'))
-model=MC_NGODE(165,6).eval()
-mac=torch.ones(6)
-out=model(x,ei,mac)[0]
-mask=torch.tensor([labs[k]!='unknown' for k in rows])
-y=torch.tensor([int(labs[k]=='1') for k in rows])
-F.cross_entropy(out[mask],y[mask]).backward()
-for name in ('macro_encoder','gnn','ode_func','temporal_attn','hawkes','cascade_detector'):
-    print(name, any(p.grad is not None and p.grad.abs().max()>0 for p in getattr(model,name).parameters()))
-def diff():return float((model(x,ei,mac)[0]-out).detach().abs().max())
-model.hawkes.alpha+=1
-print('Hawkes perturbation',diff())
-model.ode_steps=3
-print('integration grid perturbation',diff())
-model.ode_steps=5
-with torch.no_grad():model.temporal_attn.score_proj.weight.zero_()
-print('uniform attention perturbation',diff())
+from fastapi.testclient import TestClient
+
+from model import MCNGODE, history_for
+from protocol import load
+from service import app, artifacts
+
+
+class Wiring(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.graphs, cls.stats = load()
+        torch.manual_seed(42)
+        cls.model = MCNGODE().eval()
+        cls.g = cls.graphs[3]
+        cls.args = (cls.g["x"][:100], cls.g["edge"][:,(cls.g["edge"]<100).all(0)],
+                    cls.g["macro"], history_for(cls.graphs,3))
+
+    def test_gradients(self):
+        net = self.model
+        logits,_ = net(*self.args)
+        logits.mean().backward()
+        for param in [net.hawkes.excitation, net.hawkes.decay,net.macro_encoder[0].weight,
+                      net.drift[0].weight, net.attention.weight]:
+            self.assertGreater(param.grad.abs().max().item(),0)
+        with torch.no_grad():
+            net.hawkes.excitation.add_(1)
+            self.assertFalse(torch.allclose(logits,net(*self.args)[0]))
+            net.hawkes.excitation.sub_(1)
+            changed = (*self.args[:2],self.args[2]+1,self.args[3])
+            self.assertFalse(torch.allclose(logits,net(*changed)[0]))
+
+    def test_api(self):
+        directory = os.environ.get("MCNGODE_RESULTS")
+        with tempfile.TemporaryDirectory() as tmp:
+            if directory:
+                net = MCNGODE().eval()
+                net.load_state_dict(torch.load(Path(directory)/"model_42.pt",weights_only=True))
+            else:
+                net = self.model
+                torch.save(net.state_dict(),Path(tmp)/"model_42.pt")
+                np.savez(Path(tmp)/"scaler.npz",**self.stats)
+            with patch.dict(os.environ,MCNGODE_RESULTS=directory or tmp), TestClient(app) as client:
+                artifacts.cache_clear()
+                batch=dict(features=self.g["raw"][:100].tolist(),edges=self.args[1].T.tolist(),
+                           previous_snapshot_summary=self.g["context"].tolist(),
+                           previous_volumes=self.args[3].tolist())
+                result=client.post("/score",json=batch)
+                result.raise_for_status()
+                with torch.no_grad():
+                    expected=net(*self.args)[0].sigmoid().numpy()
+                np.testing.assert_allclose(result.json()["scores"],expected,atol=1e-5,rtol=0)
+
+
+if __name__ == "__main__":
+    unittest.main()
