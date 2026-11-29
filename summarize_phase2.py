@@ -20,13 +20,13 @@ def summarize(frame):
     gaps = (p-y).groupby(bins).sum().abs().sum()/len(p)
     detected = int((predicted & (y==1)).sum())
     return dict(ap=average_precision_score(y,p),auc=roc_auc_score(y,p),precision=precision,
-                recall=recall,f1=f1,brier=brier_score_loss(y,p),ece=gaps/1,
+                recall=recall,f1=f1,brier=brier_score_loss(y,p),ece=gaps,
                 detection_rate=recall,detected=detected,censored=int(y.sum())-detected,
                 observed_delay_steps=0 if detected else np.nan)
 
 
 def run():
-    metrics,queues, daily = [],[],[]
+    metrics, queues, daily, reliability, followup = [], [], [], [], []
     reference=None
     for model,seed in itertools.product(MODELS,SEEDS):
         frame=pd.read_csv(OUT/f"{model}_{seed}.csv.gz").sort_values("txId")
@@ -36,6 +36,16 @@ def run():
         pd.testing.assert_frame_equal(identity,reference)
         assert frame.txId.is_unique and set(frame.step)==set(range(35,50))
         assert frame.score.between(0,1).all()
+        illicit = frame.loc[frame.label.eq(1), ["txId","step","score"]].copy()
+        illicit["event_observed"] = illicit.score.ge(0.5)
+        illicit["followup_steps"] = 0
+        illicit["detection_delay_steps"] = np.where(illicit.event_observed, 0, np.nan)
+        followup.append(illicit.assign(model=model, seed=seed))
+        known = frame.loc[frame.label >= 0].copy()
+        known["bin"] = np.minimum((known.score*10).astype(int), 9)
+        curve = known.groupby("bin").agg(count=("label","size"), mean_probability=("score","mean"),
+                                         observed_fraction=("label","mean")).reset_index()
+        reliability.append(curve.assign(model=model, seed=seed))
         for period, mask in [("all",frame.step>=35),("35_42",frame.step<43),("43_49",frame.step>=43)]:
             metrics.append(dict(model=model,seed=seed,period=period,**summarize(frame[mask])))
         for t,g in frame.groupby("step"):
@@ -46,6 +56,8 @@ def run():
                 queues.append(dict(model=model,seed=seed,step=t,budget=budget,selected=len(queue),
                                    hits=(queue.label==1).sum(),unknown=(queue.label==-1).sum(),
                                    positives=(g.label==1).sum()))
+    pd.concat(reliability).to_csv(OUT/"reliability.csv", index=False)
+    pd.concat(followup).to_csv(OUT/"illicit_followup.csv.gz", index=False)
     metrics=pd.DataFrame(metrics)
     metrics.to_csv(OUT/"metrics.csv",index=False)
     metrics.groupby(["model","period"]).agg({k:["mean","std"] for k in metrics.columns[3:]}).to_csv(OUT/"summary.csv")
