@@ -1,0 +1,26 @@
+{
+  "draws": 2000,
+  "block_length": 3,
+  "random_seed": 42,
+  "seeds": [
+    7,
+    13,
+    21,
+    42,
+    99
+  ],
+  "regimes": [
+    [
+      35,
+      42
+    ],
+    [
+      43,
+      49
+    ]
+  ],
+  "low_count_definition": "fewer than 20 illicit labels in a snapshot",
+  "estimand": "Mean paired model difference over five fixed fitting seeds; snapshot AP equally weights steps with positives; pooled AP reranks all observed labels.",
+  "interval": "Pointwise paired 95% percentile intervals over nonwrapping overlapping snapshot blocks sampled within each regime. Truncate final block to regime length. Model fitting and seed variability excluded.",
+  "multiplicity": "Exploratory individual contrasts; no familywise adjustment."
+}
