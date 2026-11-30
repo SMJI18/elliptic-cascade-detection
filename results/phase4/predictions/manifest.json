@@ -1,0 +1,76 @@
+{
+  "steps": [
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "seeds": [
+    7,
+    13,
+    21,
+    42,
+    99
+  ],
+  "delays": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+  ],
+  "windows": [
+    4,
+    8,
+    12
+  ],
+  "families": [
+    "forest",
+    "boosting",
+    "neural"
+  ],
+  "policies": [
+    "expanding",
+    "frozen",
+    "recent_4",
+    "recent_8",
+    "recent_12"
+  ],
+  "schema": [
+    "step",
+    "txId",
+    "label",
+    "score",
+    "train_start",
+    "train_end"
+  ],
+  "label_encoding": {
+    "unknown": -1,
+    "licit": 0,
+    "illicit": 1
+  },
+  "tree_source": "Unmodified original/repeated_benchmark.py fixed defaults.",
+  "neural_training": "Fresh width-16 MCNGODE, AdamW learning rate 0.003, chronological graph minibatches, Phase 2 auxiliary loss and clipped gradients.",
+  "neural_epochs": 5,
+  "neural_scaler_fit_steps": [
+    1,
+    27
+  ],
+  "tuning": "Fixed candidate zero for both tree families and five neural epochs for every seed and delay. No validation labels are used to select configurations.",
+  "availability": "A prediction at t may use labels through t-delay. Frozen ends at 35-delay, expanding starts at 1, rolling windows include the last N released snapshots. Inputs and scores are available at snapshot close.",
+  "scope": "Score all transactions; fit and evaluate supervision on known labels.",
+  "training_fits_per_family_seed": 88,
+  "expected_score_files": 450
+}
