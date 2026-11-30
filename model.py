@@ -18,8 +18,9 @@ class Hawkes(nn.Module):
 
 
 class MCNGODE(nn.Module):
-    def __init__(self, width=16):
+    def __init__(self, width=16, variant="full"):
         super().__init__()
+        self.variant = variant
         self.encoder = nn.Linear(93, width)
         self.gat = GATConv(width, width // 2, heads=2)
         self.norm = nn.LayerNorm(width)
@@ -30,18 +31,37 @@ class MCNGODE(nn.Module):
         self.classifier = nn.Linear(width, 1)
         self.bilstm = nn.LSTM(width, width // 2, bidirectional=True)
         self.cascade = nn.Linear(width, 1)
+        if variant == "recurrent":
+            self.recurrent = nn.GRUCell(width, width)
+        if variant == "stochastic":
+            self.diffusion = nn.Linear(width, width)
 
     def forward(self, x, edge, macro, history):
         h = F.elu(self.encoder(x))
-        h = self.norm(h + self.gat(h, edge))
+        h = self.norm(h if self.variant == "no_graph" else h + self.gat(h, edge))
         context = h.mean(0).expand_as(h)
-        gate = (1 + self.macro_encoder(macro)) * (1 + self.hawkes(history))
+        macro_gate = 1 if self.variant == "no_macro" else 1 + self.macro_encoder(macro)
+        excitation = 1 if self.variant == "no_hawkes" else 1 + self.hawkes(history)
+        gate = macro_gate * excitation
 
         def derivative(state):
             return gate * self.drift(torch.cat((state, context), dim=1))
 
         states = [h]
         for _ in range(2):
+            if self.variant == "recurrent":
+                h = self.recurrent(gate * context, h)
+                states.append(h)
+                continue
+            if self.variant == "euler":
+                h = h + 0.5 * derivative(h)
+                states.append(h)
+                continue
+            if self.variant == "stochastic":
+                noise = torch.randn_like(h)
+                h = h + 0.5 * derivative(h) + 0.5**0.5 * F.softplus(self.diffusion(h)) * noise
+                states.append(h)
+                continue
             k1 = derivative(h)
             k2 = derivative(h + 0.25 * k1)
             k3 = derivative(h + 0.25 * k2)
@@ -50,7 +70,8 @@ class MCNGODE(nn.Module):
             states.append(h)
         trajectory = torch.stack(states)
         weights = self.attention(trajectory).softmax(dim=0)
-        logits = self.classifier((weights * trajectory).sum(0)).flatten()
+        embedding = trajectory[-1] if self.variant == "no_attention" else (weights * trajectory).sum(0)
+        logits = self.classifier(embedding).flatten()
         pooled, _ = self.bilstm(trajectory.mean(1))
         return logits, self.cascade(pooled[-1]).squeeze()
 
