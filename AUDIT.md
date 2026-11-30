@@ -57,3 +57,11 @@ These statuses refer to the new Phase 2 entry points. The attached v9 notebook i
 5. **Removed** the flawed EvolveGCN and ROLAND comparisons. Upstream defects include detached evolved weights, treating unknowns as licit, and transferring recurrent state by row position. Phase 2 makes no claim based on the earlier ablations.
 6. **Fixed** offline and HTTP parity for the new directed snapshot endpoint and seed 42 checkpoint. **Not fixed** for the archived live simulator, drift, explanation and ONNX paths. Those paths are outside this run.
 7. **Fixed.** Missing or unexpected input fails before fitting. The Phase 2 loader requires the real archive, verifies three file digests and checks dataset dimensions and labels. There is no synthetic branch.
+
+## Phase 3 review
+
+**Fixed.** The supplied benchmark sources are archived in original/. Width selection now has the same configuration count as each tree baseline. The five matched seeds, disjoint fitting and validation windows, real-data hashes and full snapshot evaluation are retained. The final window was already inspected during development.
+
+**Verified.** All 175 new raw score files have the same transaction IDs, steps and labels as the verified test population. Every recorded adaptive training cutoff precedes the prediction step. Evaluation groups ties for pooled AP and checks it against scikit-learn. Each named contrast has paired seed differences and separate nonwrapping snapshot-block intervals for pooled and equal-weight snapshot AP. Steps with fewer than 20 illicit cases are flagged as a descriptive caution.
+
+**Still limited.** Feedback latency is assumed. The adaptive neural family uses the earlier width with matched frozen controls. Only the scalar-score hybrid uses a temporally out-of-fold training stack and the shared validation block. The embedding run uses a distinct head-training window. The causal module, topology and generalization claims remain limited by one previously inspected dataset, sparse labels and exploratory comparisons.
