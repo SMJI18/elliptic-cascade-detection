@@ -1,0 +1,3 @@
+model,seed,choice,validation_ap
+score,42,0,0.9901493288117409
+score_local_control,42,0,0.9904442473597292

@@ -1,0 +1,3 @@
+model,seed,choice,validation_ap
+forest,13,0,0.9890116763237476
+boosting,13,0,0.9857165677328427
