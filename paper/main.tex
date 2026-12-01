@@ -67,7 +67,7 @@ Random forest and histogram gradient boosting both lead the full neural model on
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.245\textheight,keepaspectratio]{figures/timeline.pdf}
-\caption{The upper panel shows mean illicit AP across fits at each test step. The dotted prevalence curve gives the illicit fraction among known labels. The lower panel counts known illicit transactions. Orange bars mark unreliable steps with fewer than ten positives. The vertical line marks the start of step \ShiftStep{}.}
+\caption{The upper panel shows mean illicit AP across fits at each test step. The dotted prevalence curve gives the illicit fraction among known labels. The lower panel counts known illicit transactions. Shaded columns and downward triangles mark steps with fewer than ten known positives. AP at these steps is unreliable. The vertical line marks the start of step \ShiftStep{}.}
 \label{fig:timeline}
 \end{figure}
 Figure~\ref{fig:timeline} motivates reporting the late period separately. Under prevalence shift, a lower AP can follow from a smaller fraction of illicit transactions among known labels even if a score continues to order many pairs of illicit and licit transactions correctly. A prevalence line describes the yield of uninformative ranking in a large population. Short snapshots with very few positives introduce substantial finite-sample variability. Comparing models on the same labeled population avoids the most direct denominator mismatch.

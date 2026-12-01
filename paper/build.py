@@ -92,6 +92,12 @@ def fixed():
     ax.set_ylabel("Snapshot AP")
     ax.legend(ncol=4,loc="upper center",bbox_to_anchor=(.5,1.55),frameon=False)
     b.bar(t.step,t.positives,color=["#D55E00" if n<10 else "#808080" for n in t.positives])
+    scarce=t.loc[t.positives.lt(10)]
+    for axis in (ax,b):
+        for step in scarce.step:
+            axis.axvspan(step-.45,step+.45,facecolor="#FBE8CE",zorder=-2)
+    b.scatter(scarce.step, np.full(len(scarce), .84), transform=b.get_xaxis_transform(),
+              marker="v", s=24, color="#753A00", clip_on=False)
     b.set(ylabel="Illicit\ncount",xlabel="Elliptic step",xticks=t.step)
     for a in [ax,b]:a.axvline(macros["ShiftStep"]-.5,c="#444444",ls=":",lw=1)
     save(fig,"timeline")
