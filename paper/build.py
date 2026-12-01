@@ -48,12 +48,22 @@ def fixed():
                 SeedCount=len(manifest["seeds"]),DelayGrid=", ".join(map(str,manifest["delays"])),
                 WindowGrid=", ".join(map(str,manifest["windows"]))+" and expanding")
     (GEN/"protocol.tex").write_text("".join("\\newcommand{\\"+k+"}{"+str(v)+"}\n" for k,v in macros.items()))
-    m=pd.read_csv(THREE/"model_metrics.csv").groupby(["model","period"]).mean(numeric_only=True)
+    metrics=pd.read_csv(THREE/"model_metrics.csv")
+    groups=metrics.groupby(["model","period"])
+    averages=groups.mean(numeric_only=True)
+    deviations=groups.std(numeric_only=True, ddof=1)
     rows=[]
     for key,title in NAMES.items():
-        a=m.loc[key,"all"]
-        rows.append([title,f"{a.ap:.3f}",f"{a.snapshot_ap:.3f}",f'{m.loc[(key,"43_49"),"ap"]:.3f}',f"{a.brier:.3f}"])
-    table("main_results","Held-out ranking and probability error. Results average over fitting seeds.",
+        values=[]
+        for period,metric in (("all","ap"),("all","snapshot_ap"),("43_49","ap"),("all","brier")):
+            mean=averages.loc[(key,period),metric]
+            sd=deviations.loc[(key,period),metric]
+            values.append(f"{mean:.3f} ({sd:.3f})")
+        rows.append([title,*values])
+    late=averages.loc[("forest","43_49")]
+    table("main_results",f"Mean (sample standard deviation across fitting seeds). "
+          f"In the late period, {late.positives:.0f} of {late.labeled:,.0f} known labels "
+          f"were illicit ({late.prevalence*100:.2f}\\%). Brier scores cover the full test period.",
           ["Model","Pooled AP","Snapshot AP","Late pooled AP","Brier"],rows)
     c=pd.read_csv(THREE/"paired_intervals.csv").query("period=='all'").set_index(["left","right"])
     rows=[]
