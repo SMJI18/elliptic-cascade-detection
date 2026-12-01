@@ -144,7 +144,7 @@ def replay():
         f"{primary.loc[fast,'mean_snapshot_ap']:.3f} under the shortest delay and "
         f"{primary.loc[slow,'mean_snapshot_ap']:.3f} under the longest.\n")
     b=pd.read_csv(FOUR/"tables/budget_summary.csv")
-    q=b[(b.selection=="retrospective_late_pooled_ap")&(b.period=="43_49")&(b.family==best.family)&(b.delay==best.delay)]
+    q=b.query("selection == 'phase3_prespecified' and period == '43_49'")
     rows=[]
     fig,axes=plt.subplots(1,2,figsize=(6.0,2.1),layout="constrained")
     for (policy,g),color in zip(q.groupby("memory"),COLORS):
@@ -160,7 +160,12 @@ def replay():
         ax.set(xlabel="Review budget (%)",ylabel=yl,ylim=(0,1))
         ax.legend(frameon=False)
     save(fig,"budgets")
-    table("budget",f"Late-period queues for {best.family} at delay {int(best.delay)}. The adaptive policy was selected retrospectively by late pooled AP. Precision bounds reflect unresolved outcomes.",
+    retrospective = b[(b.selection=="retrospective_late_pooled_ap") & (b.period=="43_49") &
+                      (b.family==best.family) & (b.delay==best.delay) & (b.memory==best.memory)]
+    for r in retrospective.sort_values("budget").itertuples():
+        rows.append([f"Retrospective: {r.family}, window {r.memory.split('_')[-1]}",
+                     f"{r.budget*100:g}", f"[{r.precision_lower:.3f}, {r.precision_upper:.3f}]", f"{r.recall_known:.3f}"])
+    table("budget",f"Late review queues for the prespecified boosting policy at delay {q.delay.iloc[0]} and its frozen comparator. The final rows show the window selected using late pooled AP. Bounds reflect unresolved outcomes.",
           ["Policy","Budget (\\%)","Precision bounds","Known-positive recall"],rows)
 
 
