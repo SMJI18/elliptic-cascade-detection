@@ -74,7 +74,7 @@ def fixed():
         ("hybrid_score","hybrid_score_local_control","Hybrid versus matched local forest"),
         ("full","no_hawkes","Excitation versus none"),("full","no_macro","Activity context versus none")]:
         a=c.loc[l,r]
-        rows.append([title,f"{a.delta_pooled_ap:+.3f}",f"[{a.pooled_lower:+.3f}, {a.pooled_upper:+.3f}]",f"{a.delta_snapshot_ap:+.3f}"])
+        rows.append([title,f"{a.delta_pooled_ap:+.5f}",f"[{a.pooled_lower:+.5f}, {a.pooled_upper:+.5f}]",f"{a.delta_snapshot_ap:+.5f}"])
     table("controls","Matched controls. Differences subtract the second model from the first. Intervals condition on fitted seeds.",
           ["Comparison","Pooled delta","Interval","Snapshot delta"],rows)
     t=pd.read_csv(THREE/"per_step_mean_ap.csv")
