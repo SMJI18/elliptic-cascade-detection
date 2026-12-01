@@ -46,8 +46,8 @@ A snapshot contains a set of transactions, local feature vectors and directed ed
 \paragraph{Temporal selection.}
 The frozen experiment fits on steps \TrainSteps{}, selects configurations on \ValSteps{} and evaluates on \TestSteps{}. All numeric transforms used by the neural encoder are fitted on the training snapshots. We report matched models for \SeedCount{} seeds. Families receive a comparable choice between hyperparameter configurations. The neural trainer additionally inspects validation AP to select a checkpoint within each run, so computational effort and selection opportunities differ. Outputs include every test transaction. The boundary at step \ShiftStep{} defines the start of the late evaluation period, following the historical event described in the release \cite{weber}. It marks an observed change in the benchmarking period. Event attribution would require an independent comparison.
 
-\paragraph{Corrections to the original evaluation.}
-The original notebook selected and reported its checkpoint on the same snapshots. It also trained on part of the intended test period. Its node sampler retained illicit transactions and sampled other nodes, so knowledge of the outcome changed the graph supplied to the detector. The revised split separates fitting, selection and scoring. Each model scores the full snapshot before we consult evaluation labels.
+\paragraph{Avoiding leakage.}
+Training on later transactions gives the model information it would lack at deployment. Selecting a checkpoint on the reporting period also lets test outcomes influence model choice. We use separate chronological blocks for fitting, selection and scoring. A third risk arises when sampling retains known illicit transactions preferentially. The labels then change both the prediction population and the graph used to score it. We keep every transaction and directed edge in each test snapshot and consult labels only after scoring.
 
 \paragraph{Local baselines.}
 We fit logistic regression, random forest and histogram gradient boosting to local features.
