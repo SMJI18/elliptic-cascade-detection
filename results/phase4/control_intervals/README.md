@@ -1,0 +1,11 @@
+# Paired intervals for the architecture controls
+
+Run `python phase4_control_intervals.py` at the repository root. It reads the original five seed pairs and the block length, replicate count, regime cut and random seed recorded in results/phase3/tables/bootstrap.json. It recalculates pooled AP with tied scores and checks observed and resampled AP against scikit-learn. The script also reproduces the two previously reported forest interval endpoints.
+
+**How the previous interval moved.** The original sampler chose every permissible full-block start with equal probability and truncated its final block. A snapshot in the middle therefore occurred in more draws than a snapshot near either end. The exact expected multiplicities appear in forest_step_influence.csv. For each snapshot the last column removes that snapshot once and reranks both forests. It measures the direction and size of its influence on the contrast. These deletion effects are diagnostics. They do not constitute an additive decomposition of pooled AP.
+
+The forest_diagnosis.csv file compares the observed AP difference with three quantities. These are the difference evaluated once at the original design's exact expected counts, the mean of the original pooled AP differences, and the mean of the revised differences. The expected-count calculation isolates the effect of unequal representation, holding every score fixed. The difference between the expected-count calculation and the mean of the draws captures nonlinearity in pooled AP and finite resampling error.
+
+**Paired interval design.** Split each regime into consecutive blocks after choosing a uniform offset. Keep partial blocks at both ends. Sample as many blocks with replacement as that partition contains, independently in each regime. Share the draw across the fitted seeds and both models. Conditional on every partition, a block is selected once on average, so each of its snapshots has expected multiplicity one. Draw length can vary. Recompute both AP measures on the resulting sample before taking paired differences.
+
+The intervals remain pointwise and exploratory. Equal representation addresses the observed boundary weighting. It does not establish nominal coverage in a short, shifted series. The original sweep tables describe the earlier resampling design and remain available for replication.
