@@ -1,0 +1,18 @@
+{
+  "draws": 2000,
+  "block_length": 3,
+  "bootstrap_seed": 42,
+  "seeds": [
+    7,
+    13,
+    21,
+    42,
+    99
+  ],
+  "scarce": "fewer than 10 observed illicit labels in a snapshot",
+  "interval": "95% pointwise percentile; shared nonwrapping blocks inside steps 35-42 and 43-49; paired observations and fixed fit seeds. Endpoint inclusion probabilities differ under nonwrapping blocks. Intervals are exploratory and unadjusted for multiple comparisons.",
+  "reference": "Frozen within the same learner family, feedback delay and seed.",
+  "estimands": "Pooled AP ranks known labels across time, whereas mean snapshot AP equally weights steps that have positives. Intervals condition on the fitted seeds; replicates with no positives yield undefined AP.",
+  "queues": "Rank every transaction within each step by descending score, breaking ties by ascending txId; take ceil(budget times population). Lower and upper precision bounds treat all unknown reviews as licit and illicit, respectively.",
+  "picks": "Highest late-window mean pooled AP per family and delay among adaptive policies; descriptive only. The separate primary comparison is recent-8 boosting with one-step delay."
+}
