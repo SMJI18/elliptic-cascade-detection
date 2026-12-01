@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.9in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\input{generated/protocol}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.12em}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\raggedbottom
+\title{\textbf{Transaction neighborhoods and delayed labels under temporal shift}\\[0.25em]
+\large An empirical study of illicit transaction ranking on Elliptic}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bitcoin investigators can trace incoming payments before they know which transactions an investigation will label illicit. This creates a practical question: how much does a transaction's neighborhood contribute to ranking it for review, and how does that contribution compare with receiving new labels? We study this question on the Elliptic transaction graph using chronological model selection, matched graph perturbations and a replay of delayed supervision. Local tree ensembles ranked known illicit transactions above licit transactions more effectively than a compact graph neural differential equation model. The neural model improved when it attended to intermediate solver states, yet redistributing neighborhoods among transactions of equal indegree also improved its ranking. In the late period, a boosting model trained on a recent window improved over its frozen counterpart under prompt hypothetical feedback. The improvement was smaller with longer delays and varied by learner. In a separate card-fraud replay, recent-window boosting reduced pooled average precision despite improving mean hourly ranking. These findings concern retrospective ranking in a previously studied historical window. They motivate prospective tests that record when labels become available.
+\end{abstract}
+
+\section{Introduction}
+A transaction can be suspicious because of its own attributes, its upstream payments, or an investigator's recent experience with similar activity. The information arrives on different schedules. A payment link is observable when a transaction spends an earlier output. A label can arrive long after the payment, and many transactions never receive a label. A benchmark that supplies entire snapshots and final labels can conflate the value of links with the value of information that would have arrived later.
+
+The Elliptic release makes this distinction consequential. Transactions form directed payment graphs. Across snapshots the mix of transactions identified as illicit changes sharply near a reported dark-market closure \cite{weber}. A detector could obtain a strong pooled ranking by performing well before that boundary and still miss much of the illicit activity observed later. Global ranking also leaves open a question of capacity: an analyst usually reviews a limited number of transactions per period, including transactions whose outcomes the benchmark cannot resolve.
+
+We ask which sources of information improve future ranking under this evaluation. We compare local tree models with a graph-attention neural differential equation, intervene on the assignment of incoming neighborhoods while preserving local transaction attributes, and replay model updates under specified label-release rules. The same transaction identifiers link each comparison to its observed labels, ranking and review decisions. Our contribution is the joint evaluation of these interventions. The scope is an empirical comparison of information sources and operating assumptions on a single Bitcoin dataset, with a secondary check on card fraud.
+
+\section{Related work}
+Weber et al.\ introduced Elliptic, found a strong random-forest baseline and examined model failures near the market shutdown \cite{weber}. Pareja et al.\ addressed changing node populations by evolving graph-convolution parameters across snapshots \cite{evolve}. ROLAND carries learned node representations forward as a graph evolves \cite{roland}. We excluded the original project implementations of these models. EvolveGCN detached its evolved weights, and ROLAND assigned state using snapshot row position across unrelated transactions. GuiltyWalker derives graph features from distance to previously labeled illicit transactions \cite{walker}. Its reliance on available historical labels is especially relevant here: calculating such a feature at deployment requires knowing which labels have arrived.
+
+A recent preprint by Maganti reported that local features can outperform learned graph representations and that edge shuffles can improve Elliptic classification under temporal shift \cite{maganti}. We therefore treat a shuffled graph as an important comparator and assess what remains after matching incoming degree. We also change the availability of labels while retaining the prediction population. Our results extend existing controls to this model and review protocol. These comparisons do not establish priority for the observation that shuffling can help.
+
+In card fraud, Dal Pozzolo et al.\ distinguish the labels obtained quickly through analyst feedback from those that arrive later \cite{feedback}. Elliptic provides final annotations without the corresponding review and release histories. This makes it possible to test sensitivity to assumed delays, while estimating the performance of an actual investigation policy would require additional observations.
+
+\section{Protocol and models}
+\paragraph{Prediction setting.}
+A snapshot contains a set of transactions, local feature vectors and directed edges from a source transaction to one that spends its output. Each known label is licit or illicit. Unknown transactions participate in message passing and compete for review slots. Only known labels enter supervised transaction losses and ranking metrics. We omit the release's precomputed neighborhood aggregates and recompute upstream summaries for the controlled comparisons. We assume that the full snapshot topology and current node attributes are available at inference. This corresponds to scoring a completed batch. Immediate scoring of an arriving transaction would require a separate feature-availability audit.
+
+\paragraph{Temporal selection.}
+The frozen experiment fits on steps \TrainSteps{}, selects configurations on \ValSteps{} and evaluates on \TestSteps{}. All numeric transforms used by the neural encoder are fitted on the training snapshots. We report matched models for \SeedCount{} seeds. Families receive a comparable choice between hyperparameter configurations. The neural trainer additionally inspects validation AP to select a checkpoint within each run, so computational effort and selection opportunities differ. Outputs include every test transaction. The boundary at step \ShiftStep{} defines the start of the late evaluation period, following the historical event described in the release \cite{weber}. It marks an observed change in the benchmarking period. Event attribution would require an independent comparison.
+
+\paragraph{Corrections to the original evaluation.}
+The original notebook selected and reported its checkpoint on the same snapshots. It also trained on part of the intended test period. Its node sampler retained illicit transactions and sampled other nodes, so knowledge of the outcome changed the graph supplied to the detector. The revised split separates fitting, selection and scoring. Each model scores the full snapshot before we consult evaluation labels.
+
+\paragraph{Learning algorithms.}
+Local baselines comprise logistic regression, random forest and histogram gradient boosting. The principal neural model, MC-NGODE, begins with a projection of the local features. A graph attention layer \cite{gat} aggregates messages from incoming neighbors. A residual connection retains local information. The neural ordinary differential equation \cite{ode} updates the resulting representation with a learned drift, conditioned on the average snapshot representation, lagged network summaries and an exponentially decaying function of preceding transaction volumes. Attention pools states along the solved trajectory. A linear readout scores each transaction. A bidirectional recurrent auxiliary head learns from a thresholded, contemporaneous snapshot prevalence among known labels.
+
+The solver advances a latent depth coordinate inside each snapshot. The attention weights thus describe positions along an inferred trajectory. The data do not supply intermediate observations of a transaction following that trajectory. Historical network summaries provide temporal context across snapshots. The excitation kernel acts on observed arrival volumes, and the auxiliary target measures label prevalence. A point-process interpretation or propagation of criminal activity between transactions would require different outcomes and a model of their observation.
+
+\paragraph{Estimands.}
+We use average precision (AP) for illicit-class ranking because the number of known licit transactions substantially exceeds the number of known illicit transactions \cite{pr}. Pooled AP ranks known transactions across a period. Equal-weight snapshot AP first computes AP within each eligible snapshot, then averages over snapshots with known positives. A feature that shifts every score in a snapshot by the same amount can change pooled AP while preserving its within-snapshot rank. Reporting both estimands makes such changes visible.
+
+For paired comparisons we match seeds and sample contiguous snapshot blocks within each temporal regime, using identical draws for both models. We recompute each statistic on the draw before taking its paired difference. The resulting pointwise intervals describe variation across blocks conditional on the fitted models. The experiment includes several related contrasts, and small numbers of late snapshots limit the resolution of these intervals.
+
+\section{Frozen-model results}
+\input{generated/main_results}
+Random forest and histogram gradient boosting both lead the full neural model on pooled AP and on mean snapshot AP over the evaluation period. Selecting a wider neural encoder by validation AP yielded a weaker test ranking than the earlier compact configuration. Matching the breadth of the tuning grids therefore changed the size of the gap while preserving the ordering of the principal model families. A successful validation search within this chronology gave limited assurance about transfer across the later regime.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth,height=.245\textheight,keepaspectratio]{figures/timeline.pdf}
+\caption{Ranking across test snapshots. Orange bars flag unreliable snapshots with fewer than ten known illicit transactions.}
+\label{fig:timeline}
+\end{figure}
+Figure~\ref{fig:timeline} motivates reporting the late period separately. Under prevalence shift, a lower AP can follow from a smaller fraction of illicit transactions among known labels even if a score continues to order many pairs of illicit and licit transactions correctly. A prevalence line describes the yield of uninformative ranking in a large population. Short snapshots with very few positives introduce substantial finite-sample variability. Comparing models on the same labeled population avoids the most direct denominator mismatch.
+
+\section{Graph and architecture controls}
+\input{generated/controls}
+The forest receives local attributes plus a summary of parents and their upstream context. To break the link between the summary and the focal transaction, we give each node a donor's entire context vector. Donors come from the same snapshot, including unlabeled transactions. A second permutation also matches indegree. This retains the marginal context distribution and, in the degree-matched case, the number of incoming links associated with each recipient. It changes which context accompanies a particular local feature vector.
+
+For the neural model, the analogous operation transfers a donor's complete incoming edge list to a recipient. Source transaction attributes and the recipient's own features remain available. We refit and validate each control on its perturbed graphs. Removing graph attention provides another reference: the model still has access to snapshot pooling and lagged network activity. The degree-matched shuffle improved the neural model's pooled ranking relative to the observed assignment. Adding true upstream features to the forest produced little change. The forest had a small advantage over its degree-matched shuffle. Its comparison with local features alone gives little evidence that adding upstream summaries improves prediction. These controls restrict the advantage one can attribute to genuine link identity in these configurations. Perturbation can also change optimization and local feature correlations, so this experiment does not isolate an economic mechanism.
+
+Attention over solver states improved aggregate performance relative to using just the final state. Replacing or removing the lagged activity input produced small changes within this architecture. Removing the excitation kernel improved the pooled ranking. The stochastic and deterministic Euler controls let us distinguish changing the numerical update from adding learned diffusion. These comparisons concern the tested architecture and selection rule. A feature-only forest augmented with temporally out-of-fold neural scores likewise had little advantage over the matched forest trained on exactly the same rows. The paired comparison matters because the first stage consumes a prefix of the fitting period before it can emit an out-of-fold feature.
+
+\section{Feedback timing and retraining}
+In the original replay, deployment begins with labels available through the end of validation. Later labels arrive under a specified delay. The frozen comparator uses its own deployment-time fit. Expanding and recent-window strategies update from labels that the replay releases before each prediction. For neural models, expanding history uses incremental updates, whereas recent-window fits restart training. Their comparison includes an optimization-policy difference as well as a memory difference.
+
+In the strict-release sweep, the history available at scoring step \(t\) obeys a cutoff \(t-d\) for delay \(d\), including at the start of replay. We evaluate the recorded delay grid \DelayGrid{} and memory settings \WindowGrid{}. Each model is fitted afresh on its permitted span with a fixed configuration. This avoids using unreleased validation labels to select a model. The neural scaler uses the common prefix available at deployment under the longest delay. This experiment exposes the cost of a delay that also limits the initial available history. The original and strict results should therefore be read against the frozen comparator and label policy specified for each experiment. Neither replay establishes when a particular investigation would have returned a label.
+
+\input{generated/feedback}
+\input{generated/delay_text}
+The boosting response was strongest at the shortest delay and varied nonmonotonically across intermediate delays. Forest also benefited from prompt updates. For the neural model the paired intervals shown in Table~\ref{tab:feedback} span zero.
+\input{generated/uncertainty}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{figures/heatmap.pdf}
+\caption{Sensitivity of the replay to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
+\label{fig:delay}
+\end{figure}
+The original replay shows that prompt feedback can substantially improve late-period boosting over its matched frozen fit. Restricting the training history changes which observations dominate the model near the shift. Delaying label release changes whether observations from the new regime have entered that history at all. Figure~\ref{fig:delay} varies these factors jointly. The grid describes the consequences of specified policies on this historical period. Choosing a policy by its best test-period cell would require fresh evaluation.
+
+\section{Calibration and review capacity}
+AP summarizes an ordering. An investigator considering a score threshold also needs to know how often scores of a given magnitude correspond to an observed illicit label. The reliability plot compares mean predictions with known illicit fractions in score bins. Gaps in sparsely occupied bins can be unstable. Even well-aligned bins among known labels would leave the reliability of scores on unresolved transactions uncertain.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/calibration.pdf}
+\caption{Calibration on observed outcomes. The diagonal represents agreement between a predicted probability and the observed illicit fraction among labeled transactions in the corresponding bin.}
+\label{fig:calibration}
+\end{figure}
+\input{generated/budget}
+For each snapshot we rank the full transaction population and take the highest-scoring cases that fit the budget, breaking score ties by transaction identifier. Let \(K\) be the number reviewed, \(H\) the number of known illicit hits and \(U\) the number with unresolved labels. Queue precision can range from \(H/K\) to \((H+U)/K\). This interval describes the extreme assignments compatible with known labels. A statistical confidence interval for the investigator's true hit rate would additionally require assumptions about label ascertainment. Known-positive recall divides confirmed hits by all known illicit transactions in that snapshot or reporting period as indicated by the aggregation.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/budgets.pdf}
+\caption{Review outcomes under a bounded queue. Unknown outcomes occupy real queue capacity and contribute to the gap between lower and upper precision bounds.}
+\label{fig:budgets}
+\end{figure}
+
+\section{A second transaction setting}
+\input{generated/external}
+We repeated the frozen and recent-window boosting comparison on anonymized European payment card transactions \cite{carddata}. Elapsed hours define snapshots. We reserve the second day for evaluation and exclude elapsed time from the inputs. The frozen fit uses all eligible first-day history. The rolling fit uses the latest eligible hours. Recent-window fitting reduced pooled AP at both delays while increasing mean hour AP. An investigator ranking a whole day of transactions would draw a different conclusion from one who resets the queue each hour. This short release supplies neither a graph nor actual label-release timestamps.
+
+\section{Limitations}
+\paragraph{External validity.}
+The Bitcoin evidence comes from one dataset. We inspected the test period during development. The card comparison covers another payment system and cannot establish transfer to another Bitcoin network. Transactions have anonymized attributes, and the publication provides limited information about how cases were selected for labeling. A model can learn properties of historical attribution practices. The study measures ranking among transactions with observed labels and bounds what can be said about queues that also contain unknowns. The network activity proxy has no event-level linkage to external geopolitical observations. Historical market conditions, changes in the population that investigators recognized, and changes in labeling coverage can all affect late-period scores.
+
+\section{Ethics}
+A high score ranks a transaction for review. Resolving whether activity is illicit requires corroborating evidence, especially when a score depends on a neighboring transaction. Before using these scores for a consequential decision, an evaluation would need timestamps for verification, an outcome sample independent of model selection, and evidence about errors among people or entities affected by review. The public benchmark does not identify these burdens at the individual level. A deployment that learns solely from cases selected by the previous model would also create a feedback loop absent from the replay.
+
+\section{Reproducibility statement}
+The release verifies the uncompressed dataset files by digest before constructing snapshots. The artifact records fitting seeds, validation choices and per-transaction scores, including unresolved transactions. Paired comparisons share identifiers and outcomes across models. A reader can reconstruct pooled AP from the labeled subset, within-snapshot AP from the snapshot index, and review bounds by sorting every transaction before consulting labels.
+
+\paragraph{Conclusion.}
+In this Bitcoin replay, timely labels let the tree models recover part of their late ranking performance. The neighborhood and hybrid controls gave little evidence that true links improved on the local forest. The card comparison shows how the conclusion can change with the payment system and the period over which investigators rank transactions. A prospective test would require an independent period and recorded label arrival times.
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

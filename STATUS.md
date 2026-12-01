@@ -13,3 +13,23 @@ See results/phase2/summary.csv, per_step.csv, budget_summary.csv, reliability.cs
 ## Phase 3 outcome
 
 The matched tuning search widened the frozen-model gap. Mean pooled illicit AP was 0.6119 for MC-NGODE, 0.7760 for forest and 0.7649 for boosting. The corresponding mean snapshot APs were 0.4135, 0.5163 and 0.5212. Neural components helped relative to specific ablations, but shuffled graph and matched hybrid controls do not establish a gain from genuine topology. The strongest late-period improvement came from recent-window boosting under timely hypothetical feedback. See PHASE3_SUMMARY.md for estimates and intervals. Raw scores and paired comparisons are under results/phase3.
+
+## Phase 4 claim map
+
+With the prespecified eight-snapshot window and one-step delay, boosting reached 0.5272 late pooled AP versus 0.0405 frozen. The paired gain interval was 0.1139 to 0.5939. At eight steps the recent and frozen APs were 0.1189 and 0.0330. The decline across intermediate delays was nonmonotonic. This result describes labels arriving on the replay schedule.
+
+* **Evaluation protocol.** The Protocol and models section documents the original checkpoint reuse, temporal overlap and label-dependent sampling. Table 1 and Figure 1 use the corrected split. Full snapshot scoring still assumes that the batch has closed.
+* **Frozen models.** Table 1 gives the matched-tuning ranking for both pooled AP and equal-weight snapshot AP. Both tree families outperform MC-NGODE on both measures over the full test period. Figure 1 gives the step-specific counts and AP. The late-period results are much weaker.
+* **Topology and neural components.** Table 2 reports paired controls. The neural degree shuffle improves AP. Genuine upstream forest features have a small advantage over their degree shuffle but add little over local attributes. The score hybrid gives no clear improvement relative to its row-matched forest. Excitation has a negative pooled contrast. The lagged activity comparison is a small within-model effect.
+* **Feedback delay.** The Feedback timing and retraining section, Table 3 and Figure 2 show the late-period grid and its paired frozen comparator. Every fit records the earliest and latest training step. The Calendar tests cover every requested cell. The withheld-outcomes test checks both tree families and MC-NGODE on a real snapshot.
+* **Review workload.** Figure 3 describes calibration among known outcomes. Table 4 and Figure 4 compare the retrospective highest late pooled AP policy with its matched frozen model at each review budget. The bounds span the possible outcomes of unknown reviewed transactions. The accompanying CSVs also give results for the prespecified recent-window boosting comparison.
+* **Scope across datasets.** Table 5 shows the ULB card replay. Updating reduced pooled AP and increased mean hourly AP for both delays. This is a test on another payment system, with one deterministic boosting configuration. The study has one Bitcoin dataset.
+
+### Ranked reviewer objections
+
+1. The Elliptic test period was inspected during earlier model development. Its results cannot give an independent estimate of performance for the retrospectively winning policy. The preselected boosting policy offers a less selective comparison but still uses the same period.
+2. Label arrival times and the selection process for investigation are unobserved. A fixed delay releases all eventually known labels on the same schedule regardless of the model's review queue. Recovery in that replay does not establish operational recall.
+3. The late period is short and has very few observed illicit transactions in some steps. Fixed-seed, pointwise block intervals omit model selection uncertainty and give unequal inclusion probabilities to boundary snapshots.
+4. Generalization to another Bitcoin regime remains open. The short card release changes the target, unit of time, population and feature representation. The secondary comparison disagrees across the two AP estimands.
+5. Graph controls address the tested architectures and features. The neural learner is compact, the macro input measures network activity, and anonymized features restrict interpretation. Genuine links could still help another model or another task.
+6. The replay uses fixed configurations and delay-matched training cutoffs. It compares operating policies at the close of a batch. Differences across delays include changes in the initial eligible training sample.
