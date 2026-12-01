@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from calibration import plot_calibration
 
 HERE=Path(__file__).resolve().parent
 RESULTS=HERE.parent/"results"
@@ -101,22 +102,7 @@ def fixed():
     b.set(ylabel="Illicit\ncount",xlabel="Elliptic step",xticks=t.step)
     for a in [ax,b]:a.axvline(macros["ShiftStep"]-.5,c="#444444",ls=":",lw=1)
     save(fig,"timeline")
-    fig,ax=plt.subplots(figsize=(4.8,2.35),layout="constrained")
-    ax.plot([0,1],[0,1],":",color=".35")
-    for (key,title),color in zip(NAMES.items(),COLORS):
-        files=list((RESULTS/"phase3/neural").glob("full_*.csv.gz")) if key=="full" else (
-              list((RESULTS/"phase2").glob("logistic_*.csv.gz")) if key=="phase2_logistic" else
-              list((RESULTS/"phase3/baselines").glob(f"{key}_*.csv.gz")))
-        if key in {"evolvegcn","roland"}:
-            files=list((FOUR/"dynamic").glob(f"{key}_*.csv.gz"))
-        all_scores=pd.concat([pd.read_csv(path,usecols=["score","label"]) for path in files])
-        known=all_scores.query("label>=0")
-        bins=np.minimum((known.score*10).astype(int),9)
-        means=known.groupby(bins)[["label","score"]].mean()
-        ax.plot(means.score,means.label,marker="o",ms=3,label=title,color=color)
-    ax.set(xlabel="Mean predicted probability",ylabel="Observed illicit fraction",xlim=(0,1),ylim=(0,1))
-    ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(1,1))
-    save(fig,"calibration")
+    save(plot_calibration(RESULTS, NAMES, COLORS), "calibration")
 
 
 def replay():
