@@ -75,6 +75,8 @@ def fixed():
         ("forest_true","forest","Forest with upstream features versus local"),
         ("forest_true","forest_shuffle_snapshot_degree","Forest true versus degree shuffle"),
         ("hybrid_score","hybrid_score_local_control","Hybrid versus matched local forest"),
+        ("full","no_attention","Solver attention versus final state"),
+        ("stochastic","euler","Stochastic versus deterministic Euler"),
         ("full","no_hawkes","Excitation versus none"),("full","no_macro","Activity context versus none")]:
         a=c.loc[l,r]
         rows.append([title,f"{a.delta_pooled_ap:+.5f}",f"[{a.pooled_lower:+.5f}, {a.pooled_upper:+.5f}]",f"{a.delta_snapshot_ap:+.5f}"])
