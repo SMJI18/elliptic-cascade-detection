@@ -5,6 +5,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \input{generated/protocol}
+\input{generated/headline}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0.12em}
 \setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
@@ -21,7 +22,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Bitcoin investigators can trace incoming payments before they know which transactions an investigation will label illicit. This creates a practical question: how much does a transaction's neighborhood contribute to ranking it for review, and how does that contribution compare with receiving new labels? We study this question on the Elliptic transaction graph using chronological model selection, matched graph perturbations and a replay of delayed supervision. Local tree ensembles ranked known illicit transactions above licit transactions more effectively than a compact graph neural differential equation model. The neural model improved when it attended to intermediate solver states, yet redistributing neighborhoods among transactions of equal indegree also improved its ranking. In the late period, a boosting model trained on a recent window improved over its frozen counterpart under prompt hypothetical feedback. The improvement was smaller with longer delays and varied by learner. In a separate card-fraud replay, recent-window boosting reduced pooled average precision despite improving mean hourly ranking. These findings concern retrospective ranking in a previously studied historical window. They motivate prospective tests that record when labels become available.
+We studied how transaction neighborhoods and the timing of labels affect illicit transaction ranking on Elliptic. Under chronological fitting and validation, random forest achieved pooled average precision (AP) of \ForestAP{}, boosting \BoostAP{}, and the selected MC-NGODE model \GraphAP{}. Validation selected a hidden width of \SelectedWidth{} for every seed. Shuffling neighborhoods among transactions with the same incoming degree improved the neural model. With a hypothetical delay of \FastDelay{} step, boosting trained on the latest \PolicyWindow{} eligible snapshots reached late pooled AP of \FastAP{} against \FastFrozen{} for frozen boosting. At a delay of \SlowDelay{} steps, recent-window AP fell to \SlowAP{}. Elliptic lacks label arrival times, and we inspected the test period during development.
 \end{abstract}
 
 \section{Introduction}

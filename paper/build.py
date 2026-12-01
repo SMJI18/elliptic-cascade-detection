@@ -153,6 +153,17 @@ def replay():
         f"and {frozen.loc[slow,'pooled_ap']:.3f}. Mean snapshot AP for recent boosting was "
         f"{primary.loc[fast,'mean_snapshot_ap']:.3f} under the shortest delay and "
         f"{primary.loc[slow,'mean_snapshot_ap']:.3f} under the longest.\n")
+    tuning=pd.read_csv(RESULTS/"phase3/neural/selection_full.csv")
+    selected=tuning.loc[tuning.groupby("seed").validation_ap.idxmax(), "width"].unique()
+    if len(selected) != 1:
+        raise ValueError("Revise the abstract for mixed selected widths")
+    frozen_ap=pd.read_csv(THREE/"model_metrics.csv").query("period=='all'").groupby("model").ap.mean()
+    macros=dict(ForestAP=f"{frozen_ap.forest:.3f}", BoostAP=f"{frozen_ap.boosting:.3f}",
+                GraphAP=f"{frozen_ap.full:.3f}", SelectedWidth=selected.item(),
+                FastDelay=fast, SlowDelay=slow, FastAP=f"{primary.loc[fast,'pooled_ap']:.3f}",
+                FastFrozen=f"{frozen.loc[fast,'pooled_ap']:.3f}", SlowAP=f"{primary.loc[slow,'pooled_ap']:.3f}",
+                PolicyWindow=protocol["picks"].split("recent-")[1].split()[0])
+    (GEN/"headline.tex").write_text("".join("\\newcommand{\\"+k+"}{"+str(v)+"}\n" for k,v in macros.items()))
     b=pd.read_csv(FOUR/"tables/budget_summary.csv")
     q=b.query("selection == 'phase3_prespecified' and period == '43_49'")
     rows=[]
