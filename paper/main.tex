@@ -22,7 +22,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We tested whether transaction links and recent labels help rank illicit Bitcoin transactions on Elliptic. Random forest reached pooled average precision (AP) of \ForestAP{}, boosting \BoostAP{}, and MC-NGODE \GraphAP{}. Every seed selected the wider neural model, with \SelectedWidth{} hidden units. Shuffling incoming neighborhoods among nodes of equal indegree improved its ranking. Recent labels helped boosting after the shift. With labels available \FastDelay{} step later, training on the latest \PolicyWindow{} eligible snapshots raised late pooled AP from \FastFrozen{} to \FastAP{}. With a delay of \SlowDelay{} steps, the recent model reached \SlowAP{}. These are simulated delays. The dataset records final labels, and we inspected the test period during development.
+We tested whether transaction links and recent labels help rank illicit Bitcoin transactions on Elliptic. Random forest reached pooled average precision (AP) of \ForestAP{}, boosting \BoostAP{}, and MC-NGODE \GraphAP{}. Every seed selected the wider neural model, with \SelectedWidth{} hidden units. Shuffling incoming neighborhoods among nodes of equal indegree improved its ranking. Recent labels helped boosting after the shift. With labels available \FastDelay{} step later, training on the latest \PolicyWindow{} eligible snapshots raised late pooled AP from \FastFrozen{} to \FastAP{}. The paired bootstrap interval for the gain was wide, from \FastGainLower{} to \FastGainUpper{} AP. With a delay of \SlowDelay{} steps, the recent model reached \SlowAP{}. These are simulated delays. The dataset records final labels, and we inspected the test period during development.
 \end{abstract}
 
 \section{Introduction}
@@ -127,7 +127,7 @@ A high score ranks a transaction for review. Resolving whether activity is illic
 The release verifies the uncompressed dataset files by digest before constructing snapshots. The artifact records fitting seeds, validation choices and per-transaction scores, including unresolved transactions. Paired comparisons share identifiers and outcomes across models. A reader can reconstruct pooled AP from the labeled subset, within-snapshot AP from the snapshot index, and review bounds by sorting every transaction before consulting labels.
 
 \section{Conclusion}
-The local forest gave the strongest pooled ranking across the full Elliptic test period. Shuffling neighborhoods improved MC-NGODE, and its scores added little to the forest. Prompt labels made a larger difference to boosting after the shift. The size of that gain depended on when the replay released labels. A prospective test would need a new evaluation period and recorded label arrival times.
+The local forest gave the strongest pooled ranking across the full Elliptic test period. Shuffling neighborhoods improved MC-NGODE, and its scores added little to the forest. With prompt labels, recent-window boosting raised late pooled AP from \FastFrozen{} to \FastAP{}. The paired interval for this gain ranged from \FastGainLower{} to \FastGainUpper{} AP. The size of that gain depended on when the replay released labels. A prospective test would need a new evaluation period and recorded label arrival times.
 
 \clearpage
 \bibliographystyle{plain}

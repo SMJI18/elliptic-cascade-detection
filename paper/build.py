@@ -166,6 +166,8 @@ def replay():
     frozen_ap=pd.read_csv(THREE/"model_metrics.csv").query("period=='all'").groupby("model").ap.mean()
     macros=dict(ForestAP=f"{frozen_ap.forest:.3f}", BoostAP=f"{frozen_ap.boosting:.3f}",
                 GraphAP=f"{frozen_ap.full:.3f}", SelectedWidth=selected.item(),
+                FastGainLower=f"{primary.loc[fast,'delta_vs_frozen_pooled_ap_lower']:.3f}",
+                FastGainUpper=f"{primary.loc[fast,'delta_vs_frozen_pooled_ap_upper']:.3f}",
                 FastDelay=fast, SlowDelay=slow, FastAP=f"{primary.loc[fast,'pooled_ap']:.3f}",
                 FastFrozen=f"{frozen.loc[fast,'pooled_ap']:.3f}", SlowAP=f"{primary.loc[slow,'pooled_ap']:.3f}",
                 PolicyWindow=protocol["picks"].split("recent-")[1].split()[0])
