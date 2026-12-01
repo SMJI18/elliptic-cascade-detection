@@ -37,7 +37,7 @@ Weber et al.\ introduced Elliptic, found a strong random-forest baseline and exa
 
 A recent preprint by Maganti reported that local features can outperform learned graph representations and that edge shuffles can improve Elliptic classification under temporal shift \cite{maganti}. We therefore treat a shuffled graph as an important comparator and assess what remains after matching incoming degree. We also change the availability of labels while retaining the prediction population. Our results extend existing controls to this model and review protocol. These comparisons do not establish priority for the observation that shuffling can help.
 
-In card fraud, Dal Pozzolo et al.\ distinguish the labels obtained quickly through analyst feedback from those that arrive later \cite{feedback}. Elliptic provides final annotations without the corresponding review and release histories. This makes it possible to test sensitivity to assumed delays, while estimating the performance of an actual investigation policy would require additional observations.
+\input{latency}
 
 \section{Protocol and models}
 \paragraph{Prediction setting.}
@@ -132,5 +132,5 @@ The local forest gave the strongest pooled ranking across the full Elliptic test
 
 \clearpage
 \bibliographystyle{plain}
-\bibliography{references}
+\bibliography{references,latency}
 \end{document}
