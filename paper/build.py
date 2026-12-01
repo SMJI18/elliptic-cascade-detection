@@ -102,9 +102,6 @@ def fixed():
     ax.set(xlabel="Mean predicted probability",ylabel="Observed illicit fraction",xlim=(0,1),ylim=(0,1))
     ax.legend(frameon=False,loc="upper left",bbox_to_anchor=(1,1))
     save(fig,"calibration")
-    card=pd.read_csv(FOUR/"external/metrics.csv")
-    table("external","Exploratory card-fraud transfer check. Delays are in hours. Hour AP averages hours with observed positives.",
-          ["Delay","Policy","Pooled AP","Mean hour AP"],[[r.delay,r.policy.replace("recent_8","Recent eight"),f"{r.ap:.3f}",f"{r.mean_hour_ap:.3f}"] for r in card.itertuples()])
 
 
 def replay():

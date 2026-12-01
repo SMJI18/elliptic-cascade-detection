@@ -113,11 +113,10 @@ For each snapshot we rank the full transaction population and take the highest-s
 \label{fig:budgets}
 \end{figure}
 
-\section{A second transaction setting}
-\input{generated/external}
-We repeated the frozen and recent-window boosting comparison on anonymized European payment card transactions \cite{carddata}. Elapsed hours define snapshots. We reserve the second day for evaluation and exclude elapsed time from the inputs. The frozen fit uses all eligible first-day history. The rolling fit uses the latest eligible hours. Recent-window fitting reduced pooled AP at both delays while increasing mean hour AP. An investigator ranking a whole day of transactions would draw a different conclusion from one who resets the queue each hour. This short release supplies neither a graph nor actual label-release timestamps.
-
 \section{Limitations}
+\paragraph{Card-fraud check.}
+On anonymized European card payments, recent-window boosting lowered pooled AP across the evaluation day but raised mean hourly AP at both delays \cite{carddata}. This release provides neither payment links nor label arrival times. It tests how the ranking interval changes the conclusion and provides no independent check of Bitcoin topology or actual investigator feedback.
+
 \paragraph{External validity.}
 The Bitcoin evidence comes from one dataset. We inspected the test period during development. The card comparison covers another payment system and cannot establish transfer to another Bitcoin network. Transactions have anonymized attributes, and the publication provides limited information about how cases were selected for labeling. A model can learn properties of historical attribution practices. The study measures ranking among transactions with observed labels and bounds what can be said about queues that also contain unknowns. The network activity proxy has no event-level linkage to external geopolitical observations. Historical market conditions, changes in the population that investigators recognized, and changes in labeling coverage can all affect late-period scores.
 
