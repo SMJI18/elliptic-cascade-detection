@@ -22,18 +22,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We studied how transaction neighborhoods and the timing of labels affect illicit transaction ranking on Elliptic. Under chronological fitting and validation, random forest achieved pooled average precision (AP) of \ForestAP{}, boosting \BoostAP{}, and the selected MC-NGODE model \GraphAP{}. Validation selected a hidden width of \SelectedWidth{} for every seed. Shuffling neighborhoods among transactions with the same incoming degree improved the neural model. With a hypothetical delay of \FastDelay{} step, boosting trained on the latest \PolicyWindow{} eligible snapshots reached late pooled AP of \FastAP{} against \FastFrozen{} for frozen boosting. At a delay of \SlowDelay{} steps, recent-window AP fell to \SlowAP{}. Elliptic lacks label arrival times, and we inspected the test period during development.
+We tested whether transaction links and recent labels help rank illicit Bitcoin transactions on Elliptic. Random forest reached pooled average precision (AP) of \ForestAP{}, boosting \BoostAP{}, and MC-NGODE \GraphAP{}. Every seed selected the wider neural model, with \SelectedWidth{} hidden units. Shuffling incoming neighborhoods among nodes of equal indegree improved its ranking. Recent labels helped boosting after the shift. With labels available \FastDelay{} step later, training on the latest \PolicyWindow{} eligible snapshots raised late pooled AP from \FastFrozen{} to \FastAP{}. With a delay of \SlowDelay{} steps, the recent model reached \SlowAP{}. These are simulated delays. The dataset records final labels, and we inspected the test period during development.
 \end{abstract}
 
 \section{Introduction}
-A transaction can be suspicious because of its own attributes, its upstream payments, or an investigator's recent experience with similar activity. The information arrives on different schedules. A payment link is observable when a transaction spends an earlier output. A label can arrive long after the payment, and many transactions never receive a label. A benchmark that supplies entire snapshots and final labels can conflate the value of links with the value of information that would have arrived later.
+On Elliptic, the local random forest and boosting models ranked illicit transactions above licit ones more reliably than MC-NGODE. After the shift, boosting recovered part of its lost ranking performance when it could learn from recent labels. Longer waits reduced that gain.
 
-The Elliptic release makes this distinction consequential. Transactions form directed payment graphs. Across snapshots the mix of transactions identified as illicit changes sharply near a reported dark-market closure \cite{weber}. A detector could obtain a strong pooled ranking by performing well before that boundary and still miss much of the illicit activity observed later. Global ranking also leaves open a question of capacity: an analyst usually reviews a limited number of transactions per period, including transactions whose outcomes the benchmark cannot resolve.
+Bitcoin payments reveal which earlier transactions supplied their inputs. Investigators may take much longer to establish whether a transaction was illicit. This difference raises a practical question. How much can a detector learn from the links it sees today, and how much does it gain once recent investigations return labels?
 
-We ask which sources of information improve future ranking under this evaluation. We compare local tree models with a graph-attention neural differential equation, intervene on the assignment of incoming neighborhoods while preserving local transaction attributes, and replay model updates under specified label-release rules. The same transaction identifiers link each comparison to its observed labels, ranking and review decisions. Our contribution is the joint evaluation of these interventions. The scope is an empirical comparison of information sources and operating assumptions on a single Bitcoin dataset, with a secondary check on card fraud.
+We test those questions on the chronological Elliptic release. Earlier work documented a sharp change near a reported market closure \cite{weber}. We compare models before and after that boundary. We shuffle neighborhoods while keeping transaction features fixed. We then replay model updates while varying the age and amount of labeled history. Finally, we let unresolved transactions compete for review slots and measure how many known illicit transactions enter each queue.
 
 \section{Related work}
-Weber et al.\ introduced Elliptic, found a strong random-forest baseline and examined model failures near the market shutdown \cite{weber}. Pareja et al.\ addressed changing node populations by evolving graph-convolution parameters across snapshots \cite{evolve}. ROLAND carries learned node representations forward as a graph evolves \cite{roland}. We excluded the original project implementations of these models. EvolveGCN detached its evolved weights, and ROLAND assigned state using snapshot row position across unrelated transactions. GuiltyWalker derives graph features from distance to previously labeled illicit transactions \cite{walker}. Its reliance on available historical labels is especially relevant here: calculating such a feature at deployment requires knowing which labels have arrived.
+Weber et al.\ introduced Elliptic, found a strong random-forest baseline and examined model failures near the market shutdown \cite{weber}. Pareja et al.\ addressed changing node populations by evolving graph-convolution parameters across snapshots \cite{evolve}. ROLAND carries learned node representations forward as a graph evolves \cite{roland}. GuiltyWalker derives graph features from distance to previously labeled illicit transactions \cite{walker}. Its reliance on available historical labels is especially relevant here: calculating such a feature at deployment requires knowing which labels have arrived.
 
 A recent preprint by Maganti reported that local features can outperform learned graph representations and that edge shuffles can improve Elliptic classification under temporal shift \cite{maganti}. We therefore treat a shuffled graph as an important comparator and assess what remains after matching incoming degree. We also change the availability of labels while retaining the prediction population. Our results extend existing controls to this model and review protocol. These comparisons do not establish priority for the observation that shuffling can help.
 
@@ -58,6 +58,8 @@ We use average precision (AP) for illicit-class ranking because the number of kn
 For paired comparisons we match seeds and sample contiguous snapshot blocks within each temporal regime, using identical draws for both models. We recompute each statistic on the draw before taking its paired difference. The resulting pointwise intervals describe variation across blocks conditional on the fitted models. The experiment includes several related contrasts, and small numbers of late snapshots limit the resolution of these intervals.
 
 \input{method}
+
+\input{dynamic}
 
 \section{Frozen-model results}
 \input{generated/main_results}
@@ -125,8 +127,8 @@ A high score ranks a transaction for review. Resolving whether activity is illic
 \section{Reproducibility statement}
 The release verifies the uncompressed dataset files by digest before constructing snapshots. The artifact records fitting seeds, validation choices and per-transaction scores, including unresolved transactions. Paired comparisons share identifiers and outcomes across models. A reader can reconstruct pooled AP from the labeled subset, within-snapshot AP from the snapshot index, and review bounds by sorting every transaction before consulting labels.
 
-\paragraph{Conclusion.}
-In this Bitcoin replay, timely labels let the tree models recover part of their late ranking performance. The neighborhood and hybrid controls gave little evidence that true links improved on the local forest. The card comparison shows how the conclusion can change with the payment system and the period over which investigators rank transactions. A prospective test would require an independent period and recorded label arrival times.
+\section{Conclusion}
+The local forest gave the strongest pooled ranking across the full Elliptic test period. Shuffling neighborhoods improved MC-NGODE, and its scores added little to the forest. Prompt labels made a larger difference to boosting after the shift. The size of that gain depended on when the replay released labels. A prospective test would need a new evaluation period and recorded label arrival times.
 
 \clearpage
 \bibliographystyle{plain}
