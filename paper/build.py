@@ -15,8 +15,9 @@ THREE=RESULTS/"phase3/tables"
 FOUR=RESULTS/"phase4"
 GEN=HERE/"generated"
 FIG=HERE/"figures"
-COLORS=["#0072B2","#D55E00","#009E73","#7851A9"]
-NAMES={"forest":"Forest","boosting":"Boosting","full":"MC-NGODE","phase2_logistic":"Logistic"}
+COLORS=["#0072B2","#D55E00","#009E73","#7851A9","#A16B00","#333333"]
+NAMES={"forest":"Forest","boosting":"Boosting","full":"MC-NGODE","phase2_logistic":"Logistic",
+       "evolvegcn":"EvolveGCN-H","roland":"ROLAND-GRU"}
 plt.rcParams.update({"font.size":9,"axes.spines.top":False,"axes.spines.right":False,
                      "pdf.fonttype":42,"axes.labelsize":9,"legend.fontsize":8})
 GEN.mkdir(exist_ok=True)
@@ -49,6 +50,8 @@ def fixed():
                 WindowGrid=", ".join(map(str,manifest["windows"]))+" and expanding")
     (GEN/"protocol.tex").write_text("".join("\\newcommand{\\"+k+"}{"+str(v)+"}\n" for k,v in macros.items()))
     metrics=pd.read_csv(THREE/"model_metrics.csv")
+    dynamic=pd.read_csv(FOUR/"dynamic/metrics.csv")
+    metrics=pd.concat([metrics,dynamic],ignore_index=True)
     groups=metrics.groupby(["model","period"])
     averages=groups.mean(numeric_only=True)
     deviations=groups.std(numeric_only=True, ddof=1)
@@ -78,12 +81,14 @@ def fixed():
     table("controls","Matched controls. Differences subtract the second model from the first. Intervals condition on fitted seeds.",
           ["Comparison","Pooled delta","Interval","Snapshot delta"],rows)
     t=pd.read_csv(THREE/"per_step_mean_ap.csv")
+    dynamic_steps=pd.read_csv(FOUR/"dynamic/per_step.csv").pivot_table(index="step",columns="model",values="ap")
+    t=t.join(dynamic_steps,on="step")
     fig,(ax,b)=plt.subplots(2,1,figsize=(6.4,2.45),sharex=True,gridspec_kw={"height_ratios":[2.7,1]},layout="constrained")
-    for (key,title),color,marker in zip(NAMES.items(),COLORS,["o","s","^","D"]):
+    for (key,title),color,marker in zip(NAMES.items(),COLORS,["o","s","^","D","v","x"]):
         ax.plot(t.step,t[key],label=title,color=color,marker=marker,ms=3,lw=1.3)
     ax.plot(t.step,t.prevalence,color=".35",ls=":",label="Prevalence")
     ax.set_ylabel("Snapshot AP")
-    ax.legend(ncol=5,loc="upper center",bbox_to_anchor=(.5,1.43),frameon=False)
+    ax.legend(ncol=4,loc="upper center",bbox_to_anchor=(.5,1.55),frameon=False)
     b.bar(t.step,t.positives,color=["#D55E00" if n<10 else "#808080" for n in t.positives])
     b.set(ylabel="Illicit\ncount",xlabel="Elliptic step",xticks=t.step)
     for a in [ax,b]:a.axvline(macros["ShiftStep"]-.5,c="#444444",ls=":",lw=1)
@@ -94,6 +99,8 @@ def fixed():
         files=list((RESULTS/"phase3/neural").glob("full_*.csv.gz")) if key=="full" else (
               list((RESULTS/"phase2").glob("logistic_*.csv.gz")) if key=="phase2_logistic" else
               list((RESULTS/"phase3/baselines").glob(f"{key}_*.csv.gz")))
+        if key in {"evolvegcn","roland"}:
+            files=list((FOUR/"dynamic").glob(f"{key}_*.csv.gz"))
         all_scores=pd.concat([pd.read_csv(path,usecols=["score","label"]) for path in files])
         known=all_scores.query("label>=0")
         bins=np.minimum((known.score*10).astype(int),9)

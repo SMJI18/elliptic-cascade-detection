@@ -7,7 +7,7 @@ For transaction \(i\) in snapshot \(t\), let \(x_i\) contain its 93 standardized
  \alpha_{ji}^r &= \frac{\exp(e_{ji}^r)}{\sum_{k\in P_i}\exp(e_{ki}^r)}, &
  v_i^r &= \sum_{j\in P_i}\alpha_{ji}^r q_j^r .
 \end{align*}
-Each head supplies half the hidden width. Brackets denote concatenation. The residual state is
+We concatenate both half-width heads. The residual state is
 \(h_i^0=\operatorname{LayerNorm}(u_i+[v_i^1,v_i^2]+b_g)\).
 The model fixes the context \(c_t=|V_t|^{-1}\sum_{i\in V_t}h_i^0\) throughout the solve. This mean includes unlabeled nodes.
 

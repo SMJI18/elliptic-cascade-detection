@@ -1,14 +1,14 @@
 \documentclass[10pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[margin=0.9in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[margin=0.83in,top=0.75in,bottom=0.75in]{geometry}
 \usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \input{generated/protocol}
 \input{generated/headline}
 \setlength{\parindent}{1em}
-\setlength{\parskip}{0.12em}
-\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\parskip}{0.05em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}
@@ -63,7 +63,7 @@ For paired comparisons we match seeds and sample contiguous snapshot blocks with
 
 \section{Frozen-model results}
 \input{generated/main_results}
-Random forest and histogram gradient boosting both lead the full neural model on pooled AP and on mean snapshot AP over the evaluation period. Selecting a wider neural encoder by validation AP yielded a weaker test ranking than the earlier compact configuration. Matching the breadth of the tuning grids therefore changed the size of the gap while preserving the ordering of the principal model families. A successful validation search within this chronology gave limited assurance about transfer across the later regime.
+Random forest and histogram gradient boosting both lead the full neural model on pooled AP and on mean snapshot AP over the evaluation period. Both dynamic graph baselines also scored below the local tree models on full-period pooled AP. Selecting a wider neural encoder by validation AP yielded a weaker test ranking than the earlier compact configuration. Matching the breadth of the tuning grids therefore changed the size of the gap while preserving the ordering of the principal model families. A successful validation search within this chronology gave limited assurance about transfer across the later regime.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.245\textheight,keepaspectratio]{figures/timeline.pdf}
