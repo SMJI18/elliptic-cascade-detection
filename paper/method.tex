@@ -1,0 +1,37 @@
+\section{Method}
+\paragraph{Encode a snapshot.}
+For transaction \(i\) in snapshot \(t\), let \(x_i\) contain its 93 standardized local features. The input projection is \(u_i=\operatorname{ELU}(W_xx_i+b_x)\). Let \(P_i\) contain the incoming edges to \(i\), including one self-loop. For each of two graph attention heads \(r\), the model computes \cite{gat}
+\begin{align*}
+ q_i^r &= W_r u_i, &
+ e_{ji}^r &= \operatorname{LeakyReLU}_{0.2}\big((a_s^r)^\top q_j^r+(a_d^r)^\top q_i^r\big),\\
+ \alpha_{ji}^r &= \frac{\exp(e_{ji}^r)}{\sum_{k\in P_i}\exp(e_{ki}^r)}, &
+ v_i^r &= \sum_{j\in P_i}\alpha_{ji}^r q_j^r .
+\end{align*}
+Each head supplies half the hidden width. Brackets denote concatenation. The residual state is
+\(h_i^0=\operatorname{LayerNorm}(u_i+[v_i^1,v_i^2]+b_g)\).
+The model fixes the context \(c_t=|V_t|^{-1}\sum_{i\in V_t}h_i^0\) throughout the solve. This mean includes unlabeled nodes.
+
+\paragraph{Condition and integrate the drift.}
+The vector \(m_t\) contains standardized summaries of the preceding snapshot. They are the logarithms of one plus each of its node and edge counts, the fraction of nodes with no incoming edges, and the fraction with at least two. The initial raw summary is zero. Let \(n_t=|V_t|\), \(L_t=\min(4,t-1)\), and let \(s\) denote softplus. With learned scalars \(a,b\), the gate and node drift are
+\begin{align*}
+ \lambda_t &=s(a)\sum_{\ell=1}^{L_t}(n_{t-\ell}/10000)\exp[-s(b)\ell],\\
+ g_t &=(1+\lambda_t)\big(\mathbf{1}+\tanh(W_m m_t+b_m)\big), &
+ f_t(h)&=g_t\odot\tanh(W_f[h,c_t]+b_f).
+\end{align*}
+The full model integrates \(dh/d\tau=f_t(h)\) over latent depth \(\tau\) within a snapshot \cite{ode}. It takes two fixed fourth-order Runge-Kutta steps of size \(d=1/2\). Starting from \(h=h_i^k\), each step uses
+\begin{gather*}
+ k_1=f_t(h),\quad k_2=f_t(h+dk_1/2),\quad k_3=f_t(h+dk_2/2),\quad k_4=f_t(h+dk_3),\\
+ h_i^{k+1}=h+\tfrac{d}{6}(k_1+2k_2+2k_3+k_4).
+\end{gather*}
+
+\paragraph{Score and train.}
+Write \(A,C,D\) for separate learned affine scalar maps. The attention weights, transaction logit and illicit score are
+\[
+ w_{ik}=\frac{\exp A(h_i^k)}{\sum_{j=0}^2\exp A(h_i^j)},\qquad
+ z_i=C\Big(\sum_{k=0}^2 w_{ik}h_i^k\Big),\qquad p_i=\sigma(z_i).
+\]
+The auxiliary head averages the nodes at each solver state, \(\bar h^k=|V_t|^{-1}\sum_i h_i^k\). A bidirectional LSTM reads \((\bar h^0,\bar h^1,\bar h^2)\) in solver order. The auxiliary logit is \(z_t^a=D(o_2)\), where \(o_2\) is the LSTM output at the last input position. Let \(K_t\) be the nodes with known labels and \(\bar y_t\) their mean illicit label. With logit loss \(B(z,y)=\operatorname{softplus}(z)-yz\), each training snapshot contributes
+\[
+ \mathcal L_t=|K_t|^{-1}\sum_{i\in K_t} B(z_i,y_i)+0.1 B\big(z_t^a,\mathbf 1\{\bar y_t>0.35\}\big).
+\]
+The auxiliary target describes known-label prevalence. Only the transaction head supplies the ranking score.

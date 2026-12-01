@@ -48,15 +48,15 @@ The frozen experiment fits on steps \TrainSteps{}, selects configurations on \Va
 \paragraph{Corrections to the original evaluation.}
 The original notebook selected and reported its checkpoint on the same snapshots. It also trained on part of the intended test period. Its node sampler retained illicit transactions and sampled other nodes, so knowledge of the outcome changed the graph supplied to the detector. The revised split separates fitting, selection and scoring. Each model scores the full snapshot before we consult evaluation labels.
 
-\paragraph{Learning algorithms.}
-Local baselines comprise logistic regression, random forest and histogram gradient boosting. The principal neural model, MC-NGODE, begins with a projection of the local features. A graph attention layer \cite{gat} aggregates messages from incoming neighbors. A residual connection retains local information. The neural ordinary differential equation \cite{ode} updates the resulting representation with a learned drift, conditioned on the average snapshot representation, lagged network summaries and an exponentially decaying function of preceding transaction volumes. Attention pools states along the solved trajectory. A linear readout scores each transaction. A bidirectional recurrent auxiliary head learns from a thresholded, contemporaneous snapshot prevalence among known labels.
-
-The solver advances a latent depth coordinate inside each snapshot. The attention weights thus describe positions along an inferred trajectory. The data do not supply intermediate observations of a transaction following that trajectory. Historical network summaries provide temporal context across snapshots. The excitation kernel acts on observed arrival volumes, and the auxiliary target measures label prevalence. A point-process interpretation or propagation of criminal activity between transactions would require different outcomes and a model of their observation.
+\paragraph{Local baselines.}
+We fit logistic regression, random forest and histogram gradient boosting to local features.
 
 \paragraph{Estimands.}
 We use average precision (AP) for illicit-class ranking because the number of known licit transactions substantially exceeds the number of known illicit transactions \cite{pr}. Pooled AP ranks known transactions across a period. Equal-weight snapshot AP first computes AP within each eligible snapshot, then averages over snapshots with known positives. A feature that shifts every score in a snapshot by the same amount can change pooled AP while preserving its within-snapshot rank. Reporting both estimands makes such changes visible.
 
 For paired comparisons we match seeds and sample contiguous snapshot blocks within each temporal regime, using identical draws for both models. We recompute each statistic on the draw before taking its paired difference. The resulting pointwise intervals describe variation across blocks conditional on the fitted models. The experiment includes several related contrasts, and small numbers of late snapshots limit the resolution of these intervals.
+
+\input{method}
 
 \section{Frozen-model results}
 \input{generated/main_results}
