@@ -127,7 +127,7 @@ def replay():
     scarce=late[late.scarce]
     flags=", ".join(f"{int(r.step)} ({int(r.positives)} illicit)" for r in scarce.itertuples())
     (GEN/"uncertainty.tex").write_text(
-        f"The replay uses {protocol['draws']:,} paired draws of non-wrapping blocks of "
+        f"The uniform-delay replay uses {protocol['draws']:,} paired draws of non-wrapping blocks of "
         f"{protocol['block_length']} snapshots. Intervals cover the central {protocol['interval'].split('%')[0]} percent of bootstrap "
         f"estimates and condition on the fitted seeds. The late period contains "
         f"{int(late.positives.sum())} known illicit transactions. Estimates for steps {flags} "
@@ -152,7 +152,7 @@ def replay():
             r=q.loc["recent_8"]
             rows.append([family.capitalize(),delay,f"{q.loc['frozen','pooled_ap']:.3f}",f"{r.pooled_ap:.3f}",
                          f"[{r.delta_vs_frozen_pooled_ap_lower:+.3f}, {r.delta_vs_frozen_pooled_ap_upper:+.3f}]",f"{r.mean_snapshot_ap:.3f}"])
-    table("feedback","Strict replay in the late period. The recent window uses eight released snapshots. Intervals describe paired changes in pooled AP relative to a delay-matched frozen model.",
+    table("feedback","Uniform-delay replay in the late period. The recent window uses eight released snapshots. Intervals describe paired changes in pooled AP relative to a delay-matched frozen model.",
           ["Learner","Delay","Frozen AP","Recent AP","Gain interval","Recent snapshot AP"],rows)
     best=s.query("memory!='frozen'").sort_values("pooled_ap",ascending=False).iloc[0]
     primary=s.query("family=='boosting' and memory=='recent_8'").set_index("delay")
@@ -200,7 +200,7 @@ def replay():
     for r in retrospective.sort_values("budget").itertuples():
         rows.append([f"Retrospective: {r.family}, window {r.memory.split('_')[-1]}",
                      f"{r.budget*100:g}", f"[{r.precision_lower:.3f}, {r.precision_upper:.3f}]", f"{r.recall_known:.3f}"])
-    table("budget",f"Late review queues for the prespecified boosting policy at delay {q.delay.iloc[0]} and its frozen comparator. The final rows show the window selected using late pooled AP. Bounds reflect unresolved outcomes.",
+    table("budget",f"Uniform-delay replay. Late review queues for the prespecified boosting policy at delay {q.delay.iloc[0]} and its frozen comparator. The final rows show the window selected using late pooled AP. Bounds reflect unresolved outcomes.",
           ["Policy","Budget (\\%)","Precision bounds","Known-positive recall"],rows)
 
 

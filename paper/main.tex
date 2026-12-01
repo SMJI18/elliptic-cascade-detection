@@ -81,9 +81,9 @@ For the neural model, the analogous operation transfers a donor's complete incom
 Attention over solver states improved aggregate performance relative to using just the final state. Replacing or removing the lagged activity input produced small changes within this architecture. Removing the excitation kernel improved the pooled ranking. The stochastic and deterministic Euler controls let us distinguish changing the numerical update from adding learned diffusion. These comparisons concern the tested architecture and selection rule. A feature-only forest augmented with temporally out-of-fold neural scores likewise had little advantage over the matched forest trained on exactly the same rows. The paired comparison matters because the first stage consumes a prefix of the fitting period before it can emit an out-of-fold feature.
 
 \section{Feedback timing and retraining}
-In the original replay, deployment begins with labels available through the end of validation. Later labels arrive under a specified delay. The frozen comparator uses its own deployment-time fit. Expanding and recent-window strategies update from labels that the replay releases before each prediction. For neural models, expanding history uses incremental updates, whereas recent-window fits restart training. Their comparison includes an optimization-policy difference as well as a memory difference.
+In the validation-label replay, deployment begins with labels available through the end of validation. Later labels arrive under a specified delay. The frozen comparator uses its own deployment-time fit. Expanding and recent-window strategies update from labels that the replay releases before each prediction. For neural models, expanding history uses incremental updates, whereas recent-window fits restart training. Their comparison includes an optimization-policy difference as well as a memory difference.
 
-In the strict-release sweep, the history available at scoring step \(t\) obeys a cutoff \(t-d\) for delay \(d\), including at the start of replay. We evaluate the recorded delay grid \DelayGrid{} and memory settings \WindowGrid{}. Each model is fitted afresh on its permitted span with a fixed configuration. This avoids using unreleased validation labels to select a model. The neural scaler uses the common prefix available at deployment under the longest delay. This experiment exposes the cost of a delay that also limits the initial available history. The original and strict results should therefore be read against the frozen comparator and label policy specified for each experiment. Neither replay establishes when a particular investigation would have returned a label.
+In the uniform-delay replay, the history available at scoring step \(t\) obeys a cutoff \(t-d\) for delay \(d\), including at the start of replay. We evaluate the recorded delay grid \DelayGrid{} and memory settings \WindowGrid{}. Each model is fitted afresh on its permitted span with a fixed configuration. This avoids using unreleased validation labels to select a model. The neural scaler uses the common prefix available at deployment under the longest delay. This experiment exposes the cost of a delay that also limits the initial available history. Each replay has its own delay-matched or deployment-time frozen comparator. Neither replay establishes when a particular investigation would have returned a label.
 
 \input{generated/feedback}
 \input{generated/delay_text}
@@ -91,10 +91,10 @@ The boosting response was strongest at the shortest delay and varied nonmonotoni
 \input{generated/uncertainty}
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{figures/heatmap.pdf}
-\caption{Sensitivity of the replay to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
+\caption{Sensitivity of the uniform-delay replay to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
 \label{fig:delay}
 \end{figure}
-The original replay shows that prompt feedback can substantially improve late-period boosting over its matched frozen fit. Restricting the training history changes which observations dominate the model near the shift. Delaying label release changes whether observations from the new regime have entered that history at all. Figure~\ref{fig:delay} varies these factors jointly. The grid describes the consequences of specified policies on this historical period. Choosing a policy by its best test-period cell would require fresh evaluation.
+The validation-label replay shows that prompt feedback can substantially improve late-period boosting over its matched frozen fit. Restricting the training history changes which observations dominate the model near the shift. Delaying label release changes whether observations from the new regime have entered that history at all. Figure~\ref{fig:delay} varies these factors jointly. The grid describes the consequences of specified policies on this historical period. Choosing a policy by its best test-period cell would require fresh evaluation.
 
 \section{Calibration and review capacity}
 AP summarizes an ordering. An investigator considering a score threshold also needs to know how often scores of a given magnitude correspond to an observed illicit label. The reliability plot compares mean predictions with known illicit fractions in score bins. Gaps in sparsely occupied bins can be unstable. Even well-aligned bins among known labels would leave the reliability of scores on unresolved transactions uncertain.
@@ -109,7 +109,7 @@ For each snapshot we rank the full transaction population and take the highest-s
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/budgets.pdf}
-\caption{Review outcomes under a bounded queue. Unknown outcomes occupy real queue capacity and contribute to the gap between lower and upper precision bounds.}
+\caption{Review outcomes in the uniform-delay replay. Unknown outcomes occupy real queue capacity and contribute to the gap between lower and upper precision bounds.}
 \label{fig:budgets}
 \end{figure}
 
