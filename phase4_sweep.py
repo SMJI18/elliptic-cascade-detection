@@ -1,6 +1,7 @@
 """Replay frozen, expanding and sliding-window supervision under strictly delayed labels."""
 import argparse
 import json
+import hashlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -110,10 +111,44 @@ def save_manifest():
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+def verify_family(graphs, family, seed):
+    """Check the serialized predictions against raw snapshot identities and the policy calendar."""
+    expected = pd.concat([
+        pd.DataFrame(dict(step=t, txId=graphs[t-1]["ids"], label=graphs[t-1]["y"].numpy()))
+        for t in STEPS
+    ], ignore_index=True).sort_values(["step", "txId"]).reset_index(drop=True)
+    records = []
+    schedule = {job: span for span, jobs in calendar().items() for job in jobs}
+    for delay in DELAYS:
+        initial = None
+        for memory in ["frozen", "expanding"] + [f"recent_{width}" for width in WINDOWS]:
+            path = OUT / f"{family}_{memory}_delay_{delay}_{seed}.csv.gz"
+            data = pd.read_csv(path).sort_values(["step", "txId"]).reset_index(drop=True)
+            if not data[["step", "txId", "label"]].equals(expected):
+                raise ValueError(f"Unexpected transactions or labels in {path}")
+            for step, group in data.groupby("step"):
+                span = schedule[memory, delay, step]
+                if not group.train_start.eq(span[0]).all() or not group.train_end.eq(span[1]).all():
+                    raise ValueError(f"Incorrect fit span for step {step} in {path}")
+            if not data.score.between(0, 1).all():
+                raise ValueError(f"Invalid probability in {path}")
+            if memory == "frozen":
+                initial = data.loc[data.step == STEPS.start, "score"].to_numpy()
+            elif memory == "expanding":
+                same = data.loc[data.step == STEPS.start, "score"].to_numpy()
+                if not np.array_equal(initial, same):
+                    raise ValueError(f"Frozen and expanding initial scores differ for {path}")
+            records.append(dict(file=path.name, rows=len(data),
+                                known=int(data.label.ge(0).sum()),
+                                sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+    pd.DataFrame(records).to_csv(OUT / f"verified_{family}_{seed}.csv", index=False)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--family", choices=["forest", "boosting", "neural"], required=True)
     parser.add_argument("--seeds", nargs="+", type=int, choices=SEEDS, default=SEEDS)
+    parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     test_availability()
     graphs, _ = load()
@@ -124,7 +159,9 @@ def main():
     torch.set_num_threads(1)
     with threadpool_limits(limits=1):
         for seed in args.seeds:
-            run_family(graphs, calendar(), args.family, seed)
+            if not args.verify_only:
+                run_family(graphs, calendar(), args.family, seed)
+            verify_family(graphs, args.family, seed)
 
 
 if __name__ == "__main__":
