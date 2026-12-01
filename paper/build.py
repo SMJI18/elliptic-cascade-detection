@@ -69,7 +69,7 @@ def fixed():
           f"In the late period, {late.positives:.0f} of {late.labeled:,.0f} known labels "
           f"were illicit ({late.prevalence*100:.2f}\\%). Brier scores cover the full test period.",
           ["Model","Pooled AP","Snapshot AP","Late pooled AP","Brier"],rows)
-    c=pd.read_csv(THREE/"paired_intervals.csv").query("period=='all'").set_index(["left","right"])
+    c=pd.read_csv(FOUR/"control_intervals/paired_intervals.csv").query("period=='all'").set_index(["left","right"])
     rows=[]
     for l,r,title in [("full","neural_no_graph","Graph versus no messages"),
         ("full","neural_shuffle_snapshot_degree","Graph versus degree shuffle"),
