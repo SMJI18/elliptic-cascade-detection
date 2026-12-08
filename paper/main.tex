@@ -73,7 +73,7 @@ Figure~\ref{fig:timeline} shows why we report the late period separately. Both t
 
 \section{Graph and architecture controls}
 \input{generated/controls}
-\input{interval}
+Appendix~\ref{app:blocks} explains how we weighted snapshots in these intervals.
 Table~\ref{tab:controls} compares each model with its matched control. For the forest, we replaced each node's upstream features with those of a donor from the same snapshot. For MC-NGODE, we transferred the donor's incoming edges. We matched donors on indegree for the degree-shuffle comparison and refitted each model.
 
 MC-NGODE ranked transactions better after the degree shuffle (Table~\ref{tab:controls}). Its graph attention gained no predictive advantage from the identity of the true incoming neighbors. The scores alone cannot tell us which links the attention mechanism weighted. The forest had a small advantage over its shuffled control. Adding genuine upstream features to the local forest yielded little gain.
@@ -128,6 +128,10 @@ The release verifies the uncompressed dataset files by digest before constructin
 
 \section{Conclusion}
 The local forest gave the strongest pooled ranking across the full Elliptic test period. Shuffling neighborhoods improved MC-NGODE, and its scores added little to the forest. With prompt labels, recent-window boosting raised late pooled AP from \FastFrozen{} to \FastAP{}. The paired interval for this gain ranged from \FastGainLower{} to \FastGainUpper{} AP. The size of that gain depended on when the replay released labels. A prospective test would need a new evaluation period and recorded label arrival times.
+
+\appendix
+\section{Snapshot weighting in the control comparisons}\label{app:blocks}
+\input{interval}
 
 \clearpage
 \bibliographystyle{plain}
