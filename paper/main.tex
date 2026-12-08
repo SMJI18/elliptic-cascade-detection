@@ -52,7 +52,6 @@ Training on later transactions gives the model information it would lack at depl
 \paragraph{Local baselines.}
 We fit logistic regression, random forest and histogram gradient boosting to local features.
 
-\paragraph{Estimands.}
 We use average precision (AP) for illicit-class ranking because the number of known licit transactions substantially exceeds the number of known illicit transactions \cite{pr}. Pooled AP ranks known transactions across a period. Equal-weight snapshot AP first computes AP within each eligible snapshot, then averages over snapshots with known positives. A feature that shifts every score in a snapshot by the same amount can change pooled AP while preserving its within-snapshot rank. Reporting both estimands makes such changes visible.
 
 For paired comparisons we match seeds and sample contiguous snapshot blocks within each temporal regime, using identical draws for both models. We recompute each statistic on the draw before taking its paired difference. The resulting pointwise intervals describe variation across blocks conditional on the fitted models. The experiment includes several related contrasts, and small numbers of late snapshots limit the resolution of these intervals.
@@ -63,42 +62,42 @@ For paired comparisons we match seeds and sample contiguous snapshot blocks with
 
 \section{Frozen-model results}
 \input{generated/main_results}
-Random forest and histogram gradient boosting both lead the full neural model on pooled AP and on mean snapshot AP over the evaluation period. Both dynamic graph baselines also scored below the local tree models on full-period pooled AP. Selecting a wider neural encoder by validation AP yielded a weaker test ranking than the earlier compact configuration. Matching the breadth of the tuning grids therefore changed the size of the gap while preserving the ordering of the principal model families. A successful validation search within this chronology gave limited assurance about transfer across the later regime.
+Table~\ref{tab:main_results} shows how the frozen models ranked known illicit transactions. Forest led on pooled AP. Boosting led on mean snapshot AP. Both beat MC-NGODE on both measures. EvolveGCN-H also scored below logistic regression on pooled AP.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.245\textheight,keepaspectratio]{figures/timeline.pdf}
 \caption{The upper panel shows mean illicit AP across fits at each test step. The dotted prevalence curve gives the illicit fraction among known labels. The lower panel counts known illicit transactions. Shaded columns and downward triangles mark steps with fewer than ten known positives. AP at these steps is unreliable. The vertical line marks the start of step \ShiftStep{}.}
 \label{fig:timeline}
 \end{figure}
-Figure~\ref{fig:timeline} motivates reporting the late period separately. Under prevalence shift, a lower AP can follow from a smaller fraction of illicit transactions among known labels even if a score continues to order many pairs of illicit and licit transactions correctly. A prevalence line describes the yield of uninformative ranking in a large population. Short snapshots with very few positives introduce substantial finite-sample variability. Comparing models on the same labeled population avoids the most direct denominator mismatch.
+Figure~\ref{fig:timeline} shows why we report the late period separately. Both the illicit fraction and the tree models' AP fell near the shift. The shaded steps contain too few known positives to support a model ranking.
 
 \section{Graph and architecture controls}
 \input{generated/controls}
 \input{interval}
-The forest receives local attributes plus a summary of parents and their upstream context. To break the link between the summary and the focal transaction, we give each node a donor's entire context vector. Donors come from the same snapshot, including unlabeled transactions. A second permutation also matches indegree. This retains the marginal context distribution and, in the degree-matched case, the number of incoming links associated with each recipient. It changes which context accompanies a particular local feature vector.
+Table~\ref{tab:controls} compares each model with its matched control. For the forest, we replaced each node's upstream features with those of a donor from the same snapshot. For MC-NGODE, we transferred the donor's incoming edges. We matched donors on indegree for the degree-shuffle comparison and refitted each model.
 
-For the neural model, the analogous operation transfers a donor's complete incoming edge list to a recipient. Source transaction attributes and the recipient's own features remain available. We refit and validate each control on its perturbed graphs. Removing graph attention provides another reference: the model still has access to snapshot pooling and lagged network activity. The neural model ranked better after we reassigned incoming neighbors within indegree groups (Table~\ref{tab:controls}). Its graph attention therefore gained no ranking advantage from knowing which transactions actually supplied each payment. The experiment measures predictive value. It cannot tell us whether the attention weights changed when we replaced a neighbor. Adding true upstream features to the forest produced little change. The forest had a small advantage over its degree-matched shuffle. Its comparison with local features alone gives little evidence that adding upstream summaries improves prediction. These controls restrict the advantage one can attribute to genuine link identity in these configurations. Perturbation can also change optimization and local feature correlations, so this experiment does not isolate an economic mechanism.
+MC-NGODE ranked transactions better after the degree shuffle (Table~\ref{tab:controls}). Its graph attention gained no predictive advantage from the identity of the true incoming neighbors. The scores alone cannot tell us which links the attention mechanism weighted. The forest had a small advantage over its shuffled control. Adding genuine upstream features to the local forest yielded little gain.
 
-Attention over solver states improved aggregate performance relative to using just the final state. Replacing or removing the lagged activity input produced small changes within this architecture. Removing the excitation kernel improved the pooled ranking. The stochastic and deterministic Euler controls let us distinguish changing the numerical update from adding learned diffusion. These comparisons concern the tested architecture and selection rule. A feature-only forest augmented with temporally out-of-fold neural scores likewise had little advantage over the matched forest trained on exactly the same rows. The paired comparison matters because the first stage consumes a prefix of the fitting period before it can emit an out-of-fold feature.
+Pooling solver states with attention beat using the final state alone (Table~\ref{tab:controls}). The interval for stochastic versus deterministic Euler included zero. Excitation lowered pooled AP. The activity proxy had a small effect within this architecture. Adding neural scores to a forest trained on the same rows gave no clear gain.
 
 \section{Feedback timing and retraining}
-In the validation-label replay, deployment begins with labels available through the end of validation. Later labels arrive under a specified delay. The frozen comparator uses its own deployment-time fit. Expanding and recent-window strategies update from labels that the replay releases before each prediction. For neural models, expanding history uses incremental updates, whereas recent-window fits restart training. Their comparison includes an optimization-policy difference as well as a memory difference.
+The validation-label replay starts with all validation labels available. It delays later labels. The uniform-delay replay applies the same delay from the first scoring step onward. Table~\ref{tab:feedback} and Figure~\ref{fig:delay} use the uniform-delay replay.
 
-In the uniform-delay replay, the history available at scoring step \(t\) obeys a cutoff \(t-d\) for delay \(d\), including at the start of replay. We evaluate the recorded delay grid \DelayGrid{} and memory settings \WindowGrid{}. Each model is fitted afresh on its permitted span with a fixed configuration. This avoids using unreleased validation labels to select a model. The neural scaler uses the common prefix available at deployment under the longest delay. This experiment exposes the cost of a delay that also limits the initial available history. Each replay has its own delay-matched or deployment-time frozen comparator. Neither replay establishes when a particular investigation would have returned a label.
+At step \(t\), a learner with delay \(d\) can use labels through step \(t-d\). Each frozen model keeps its initial fit. Each updating model fits afresh on eligible history. Figure~\ref{fig:delay} compares delays of \DelayGrid{} steps across the history settings \WindowGrid{}.
 
 \input{generated/feedback}
 \input{generated/delay_text}
-The boosting response was strongest at the shortest delay and varied nonmonotonically across intermediate delays. Forest also benefited from prompt updates. For the neural model the paired intervals shown in Table~\ref{tab:feedback} span zero.
+Boosting gained most with prompt labels. The decline across intermediate delays was uneven (Figure~\ref{fig:delay}). Forest also gained. For MC-NGODE, the intervals in Table~\ref{tab:feedback} include zero.
 \input{generated/uncertainty}
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{figures/heatmap.pdf}
 \caption{Sensitivity of the uniform-delay replay to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
 \label{fig:delay}
 \end{figure}
-The validation-label replay shows that prompt feedback can substantially improve late-period boosting over its matched frozen fit. Restricting the training history changes which observations dominate the model near the shift. Delaying label release changes whether observations from the new regime have entered that history at all. Figure~\ref{fig:delay} varies these factors jointly. The grid describes the consequences of specified policies on this historical period. Choosing a policy by its best test-period cell would require fresh evaluation.
+Table~\ref{tab:feedback} compares each updating model with a frozen model under the same delay. Longer delays also reduce the history available at deployment. The grid in Figure~\ref{fig:delay} describes this historical period. Selecting its best cell uses test outcomes.
 
 \section{Calibration and review capacity}
-AP summarizes an ordering. An investigator considering a score threshold also needs to know how often scores of a given magnitude correspond to an observed illicit label. The reliability plot compares mean predictions with known illicit fractions in score bins. Gaps in sparsely occupied bins can be unstable. Even well-aligned bins among known labels would leave the reliability of scores on unresolved transactions uncertain.
+Figure~\ref{fig:calibration} compares predicted probabilities with observed illicit fractions across the full test period and after the shift. Each point uses known outcomes in one score bin. Bins with few cases give imprecise estimates.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/calibration.pdf}
@@ -106,7 +105,7 @@ AP summarizes an ordering. An investigator considering a score threshold also ne
 \label{fig:calibration}
 \end{figure}
 \input{generated/budget}
-For each snapshot we rank the full transaction population and take the highest-scoring cases that fit the budget, breaking score ties by transaction identifier. Let \(K\) be the number reviewed, \(H\) the number of known illicit hits and \(U\) the number with unresolved labels. Queue precision can range from \(H/K\) to \((H+U)/K\). This interval describes the extreme assignments compatible with known labels. A statistical confidence interval for the investigator's true hit rate would additionally require assumptions about label ascertainment. Known-positive recall divides confirmed hits by all known illicit transactions in that snapshot or reporting period as indicated by the aggregation.
+For Table~\ref{tab:budget}, we ranked every transaction in each snapshot and broke ties by transaction ID. If a queue contains \(K\) cases, \(H\) known illicit cases and \(U\) unresolved cases, its precision lies between \(H/K\) and \((H+U)/K\). Recall counts the share of all known illicit transactions that entered the queue. Recent-window boosting recovered more known illicit transactions at every budget. The wide precision bounds in Figure~\ref{fig:budgets} reflect the unresolved outcomes.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/budgets.pdf}
