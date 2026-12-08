@@ -26,7 +26,7 @@ We tested whether transaction links and recent labels help rank illicit Bitcoin 
 \end{abstract}
 
 \section{Introduction}
-On Elliptic, the local random forest and boosting models ranked illicit transactions above licit ones more reliably than MC-NGODE. After the shift, boosting recovered part of its lost ranking performance when it could learn from recent labels. Longer waits reduced that gain.
+On Elliptic, the local random forest and boosting models ranked illicit transactions above licit ones more reliably than MC-NGODE. After the shift, boosting recovered part of its lost ranking performance when it could learn from recent labels. A frozen model keeps the fit it learned before the shift. It sees each new transaction when scoring it, but it cannot learn from post-shift data. We measure how much updating helps as label delay, training window and learner change.
 
 Bitcoin payments reveal which earlier transactions supplied their inputs. Investigators may take much longer to establish whether a transaction was illicit. This difference raises a practical question. How much can a detector learn from the links it sees today, and how much does it gain once recent investigations return labels?
 
