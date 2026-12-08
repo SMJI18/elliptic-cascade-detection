@@ -65,7 +65,7 @@ def generate():
     text = (r"\paragraph{Check on the Weber split.} "
             r"We selected width, epoch and a decision threshold using the earlier validation block. "
             r"We then refit each model through the end of that block and scored the same test transactions. "
-            f"EvolveGCN-H reached pooled AP {eap:.3f} and illicit F1 {ef:.3f}. "
+            f"On the Weber split, EvolveGCN-H reached pooled AP {eap:.3f} and illicit F1 {ef:.3f}. "
             f"ROLAND-GRU reached AP {rap:.3f} and illicit F1 {rf:.3f}. "
             r"\input{generated/weber_reference} "
             r"Our node classifiers use local inputs and an unweighted loss. "

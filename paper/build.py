@@ -65,7 +65,7 @@ def fixed():
             values.append(f"{mean:.3f} ({sd:.3f})")
         rows.append([title,*values])
     late=averages.loc[("forest","43_49")]
-    table("main_results",f"Mean (sample standard deviation across fitting seeds). "
+    table("main_results",f"Main protocol, training steps {macros['TrainSteps']}. Mean (sample standard deviation across fitting seeds). "
           f"In the late period, {late.positives:.0f} of {late.labeled:,.0f} known labels "
           f"were illicit ({late.prevalence*100:.2f}\\%). Brier scores cover the full test period.",
           ["Model","Pooled AP","Snapshot AP","Late pooled AP","Brier"],rows)
