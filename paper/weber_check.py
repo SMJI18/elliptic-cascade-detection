@@ -59,7 +59,6 @@ def generate():
             later[family] += int(peak["epoch"]) > 30
     for r in skip:
         verify("evolvegcn_skip", r["seed"], float(r["ap"]), [])
-    published = rows(OUT / "published.csv")[0]["value"]
     eap, ef = estimates["evolvegcn"]
     rap, rf = estimates["roland"]
     skip_mean = mean(float(r["ap"]) for r in skip)
@@ -68,8 +67,8 @@ def generate():
             r"We then refit each model through the end of that block and scored the same test transactions. "
             f"EvolveGCN-H reached pooled AP {eap:.3f} and illicit F1 {ef:.3f}. "
             f"ROLAND-GRU reached AP {rap:.3f} and illicit F1 {rf:.3f}. "
-            f"Weber et al. reported illicit F1 {published} for EvolveGCN and gave no ROLAND result "
-            r"\cite{weber}. Our node classifiers use local inputs and an unweighted loss. "
+            r"\input{generated/weber_reference} "
+            r"Our node classifiers use local inputs and an unweighted loss. "
             "Matching the dates alone does not reproduce their training setup.\n\n"
             "Training loss fell in every extended run. Validation AP peaked beyond the refit search limit "
             f"for {later['evolvegcn']} EvolveGCN-H seeds and {later['roland']} ROLAND-GRU seeds. "
