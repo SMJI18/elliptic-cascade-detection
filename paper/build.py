@@ -167,19 +167,16 @@ def replay():
     b=pd.read_csv(FOUR/"tables/budget_summary.csv")
     q=b.query("selection == 'phase3_prespecified' and period == '43_49'")
     rows=[]
-    fig,axes=plt.subplots(1,2,figsize=(6.0,2.1),layout="constrained")
+    fig,ax=plt.subplots(figsize=(4.8,1.85),layout="constrained")
     for (policy,g),color in zip(q.groupby("memory"),COLORS):
         title="Frozen" if policy=="frozen" else policy.replace("recent_","Window ")
         g=g.sort_values("budget")
         for r in g.itertuples():
             rows.append([title,f"{r.budget*100:g}",f"[{r.precision_lower:.3f}, {r.precision_upper:.3f}]",f"{r.recall_known:.3f}"])
-        axes[0].fill_between(g.budget*100,g.precision_lower,g.precision_upper,alpha=.12,color=color)
-        for field,ls in [("precision_lower","-"),("precision_upper",":")]:
-            axes[0].plot(g.budget*100,g[field],ls=ls,color=color,marker=".",label=title if ls=="-" else None)
-        axes[1].plot(g.budget*100,g.recall_known,color=color,marker="o",ms=3,label=title)
-    for ax,yl in zip(axes,["Queue precision bounds","Known-positive recall"]):
-        ax.set(xlabel="Review budget (%)",ylabel=yl,ylim=(0,1))
-        ax.legend(frameon=False)
+        ax.plot(g.budget*100,g.recall_known,color=color,marker="o",ms=4,label=title)
+    ax.set(xlabel="Review budget (%)", ylabel="Known-positive recall",
+           xticks=sorted(q.budget.unique()*100), ylim=(0,1))
+    ax.legend(frameon=False)
     save(fig,"budgets")
     retrospective = b[(b.selection=="retrospective_late_pooled_ap") & (b.period=="43_49") &
                       (b.family==best.family) & (b.delay==best.delay) & (b.memory==best.memory)]

@@ -105,11 +105,11 @@ Figure~\ref{fig:calibration} compares predicted probabilities with observed illi
 \label{fig:calibration}
 \end{figure}
 \input{generated/budget}
-For Table~\ref{tab:budget}, we ranked every transaction in each snapshot and broke ties by transaction ID. If a queue contains \(K\) cases, \(H\) known illicit cases and \(U\) unresolved cases, its precision lies between \(H/K\) and \((H+U)/K\). Recall counts the share of all known illicit transactions that entered the queue. Recent-window boosting recovered more known illicit transactions at every budget. The wide precision bounds in Figure~\ref{fig:budgets} reflect the unresolved outcomes.
+For Table~\ref{tab:budget}, we ranked every transaction in each snapshot and broke ties by transaction ID. If a queue contains \(K\) cases, \(H\) known illicit cases and \(U\) unresolved cases, its precision lies between \(H/K\) and \((H+U)/K\). Recall counts the share of all known illicit transactions that entered the queue. Recent-window boosting recovered more known illicit transactions at every budget. The wide precision bounds in Table~\ref{tab:budget} reflect the unresolved outcomes.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.91\linewidth,height=.215\textheight,keepaspectratio]{figures/budgets.pdf}
-\caption{Review outcomes in the uniform-delay replay. Unknown outcomes occupy real queue capacity and contribute to the gap between lower and upper precision bounds.}
+\caption{Known-positive recall at each review budget in the uniform-delay replay. Both boosting models rank the full snapshot, including transactions whose outcomes remain unknown.}
 \label{fig:budgets}
 \end{figure}
 
