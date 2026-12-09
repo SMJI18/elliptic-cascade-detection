@@ -1,0 +1,7 @@
+family,seed,delay,config,validation_ap,selected,eligible_from
+neural,13,1,0,0.7499323110848117,False,35
+neural,13,1,1,0.8263399721441119,True,35
+neural,13,4,0,0.6879093798056962,False,38
+neural,13,4,1,0.7559627639620067,True,38
+neural,13,8,0,0.6612014075023426,False,42
+neural,13,8,1,0.7040325534270605,True,42
