@@ -1,4 +1,10 @@
-# Elliptic Phase 2 experiment
+# Illicit transaction detection on Elliptic under temporal shift
+
+This study compares transaction features, graph models and retraining with delayed labels. Read the [paper](paper/main.pdf), [reproduce its tables and figures](paper/README.md), or inspect the [results and limitations](STATUS.md).
+
+The repository includes the experiment code, original benchmark scripts, per-transaction predictions, and fitted artifacts used by the service. The training instructions below cover the Phase 2 model.
+
+## Phase 2 experiment
 
 Use Python 3.11. Obtain the Elliptic dataset ZIP from ellipticco on Kaggle. The loader checks the SHA-256 digest of each uncompressed CSV before reading it. Run from the repository root.
 

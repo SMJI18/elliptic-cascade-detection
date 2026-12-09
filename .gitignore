@@ -1,3 +1,41 @@
+# Python and notebooks
 __pycache__/
+*.py[cod]
 .venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local settings and operating system files
+.DS_Store
+._*
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+
+# Downloaded datasets. Published predictions and metrics live in results/.
 elliptic-data-set.zip
+elliptic_txs_*.csv
+creditcard.csv
+creditcardfraud.zip
+/data/
+/original/data/
+
+# LaTeX intermediates and an older, reproducible report fragment
+/paper/*.aux
+/paper/*.bbl
+/paper/*.blg
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.xdv
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+/paper/generated/weber.tex
