@@ -1,0 +1,7 @@
+family,seed,delay,config,validation_ap,selected,eligible_from
+boosting,13,1,0,0.9866109093272071,True,35
+boosting,13,1,1,0.9862802689931488,False,35
+boosting,13,4,0,0.9763893405185601,False,38
+boosting,13,4,1,0.9807589895675649,True,38
+boosting,13,8,0,0.9564492209899694,True,42
+boosting,13,8,1,0.9503104463269504,False,42

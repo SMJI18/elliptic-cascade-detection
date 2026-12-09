@@ -83,15 +83,15 @@ Pooling solver states with attention beat using the final state alone (Table~\re
 \section{Feedback timing and retraining}
 The validation-label replay starts with all validation labels available. It delays later labels. The uniform-delay replay applies the same delay from the first scoring step onward. Table~\ref{tab:feedback} and Figure~\ref{fig:delay} use the uniform-delay replay.
 
-At step \(t\), a learner with delay \(d\) can use labels through step \(t-d\). Each frozen model keeps its initial fit. Each updating model fits afresh on eligible history. Figure~\ref{fig:delay} compares delays of \DelayGrid{} steps across the history settings \WindowGrid{}.
+At step \(t\), a learner with delay \(d\) can use labels through step \(t-d\). Each frozen model keeps its initial fit. Each updating model fits afresh on eligible history. For the matched search in Table~\ref{tab:feedback}, boosting and MC-NGODE each get two configurations per seed and delay. Each candidate predicts steps \ValSteps{} using only labels released by the scoring step. We select by pooled validation AP after the entire block has arrived. We apply the same selected configuration to the frozen and updating fits. Figure~\ref{fig:delay} compares delays of \DelayGrid{} steps across the history settings \WindowGrid{}.
 
 \input{generated/feedback}
 \input{generated/delay_text}
-Boosting gained most with prompt labels. The decline across intermediate delays was uneven (Figure~\ref{fig:delay}). Forest also gained. For MC-NGODE, the intervals in Table~\ref{tab:feedback} include zero.
+Boosting gained most with prompt labels. The decline across intermediate delays was uneven (Figure~\ref{fig:delay}). Forest also gained. After matched tuning, MC-NGODE gained a small amount at the intermediate delay. Its paired intervals at the shortest and longest delays included zero (Table~\ref{tab:feedback}). Figure~\ref{fig:delay} shows the separate fixed-configuration sweep.
 \input{generated/uncertainty}
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{figures/heatmap.pdf}
-\caption{Sensitivity of the uniform-delay replay to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
+\caption{Fixed-configuration uniform-delay replay. Sensitivity to feedback delay and training history under the reported label-release rule. Cells share the evaluation population within each displayed comparison.}
 \label{fig:delay}
 \end{figure}
 Table~\ref{tab:feedback} compares each updating model with a frozen model under the same delay. Longer delays also reduce the history available at deployment. The grid in Figure~\ref{fig:delay} describes this historical period. Selecting its best cell uses test outcomes.

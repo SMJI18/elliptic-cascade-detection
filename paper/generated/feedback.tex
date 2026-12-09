@@ -1,17 +1,20 @@
 \begin{table}[htbp]\centering\small
-\caption{Uniform-delay replay in the late period. The recent window uses eight released snapshots. Intervals describe paired changes in pooled AP relative to a delay-matched frozen model.}
+\caption{Uniform-delay replay in the late period. Recent fits use eight released snapshots. Fixed rows use a single configuration. Tuned rows compare two configurations per learner, seed and delay on the validation block. Intervals describe paired changes in pooled AP.}
 \label{tab:feedback}
 \begin{tabular}{lrrrrr}
 \toprule
 Learner & Delay & Frozen AP & Recent AP & Gain interval & Recent snapshot AP \\
 \midrule
-Forest & 1 & 0.029 & 0.307 & [+0.033, +0.488] & 0.294 \\
-Forest & 4 & 0.025 & 0.070 & [+0.014, +0.148] & 0.176 \\
-Forest & 8 & 0.026 & 0.050 & [+0.005, +0.066] & 0.118 \\
-Boosting & 1 & 0.040 & 0.527 & [+0.114, +0.594] & 0.398 \\
-Boosting & 4 & 0.033 & 0.152 & [+0.020, +0.293] & 0.266 \\
-Boosting & 8 & 0.033 & 0.119 & [+0.006, +0.193] & 0.183 \\
-Neural & 1 & 0.034 & 0.035 & [-0.018, +0.009] & 0.076 \\
-Neural & 4 & 0.034 & 0.036 & [-0.007, +0.006] & 0.067 \\
-Neural & 8 & 0.035 & 0.034 & [-0.004, +0.005] & 0.069 \\
+Forest (fixed) & 1 & 0.029 & 0.307 & [+0.033, +0.488] & 0.294 \\
+Forest (fixed) & 4 & 0.025 & 0.070 & [+0.014, +0.148] & 0.176 \\
+Forest (fixed) & 8 & 0.026 & 0.050 & [+0.005, +0.066] & 0.118 \\
+Boosting (fixed) & 1 & 0.040 & 0.527 & [+0.114, +0.594] & 0.398 \\
+Boosting (fixed) & 4 & 0.033 & 0.152 & [+0.020, +0.293] & 0.266 \\
+Boosting (fixed) & 8 & 0.033 & 0.119 & [+0.006, +0.193] & 0.183 \\
+Boosting (tuned) & 1 & 0.042 & 0.536 & [+0.122, +0.600] & 0.405 \\
+Boosting (tuned) & 4 & 0.033 & 0.149 & [+0.021, +0.274] & 0.261 \\
+Boosting (tuned) & 8 & 0.033 & 0.119 & [+0.006, +0.193] & 0.183 \\
+MC-NGODE (tuned) & 1 & 0.030 & 0.037 & [-0.008, +0.030] & 0.084 \\
+MC-NGODE (tuned) & 4 & 0.031 & 0.039 & [+0.001, +0.026] & 0.067 \\
+MC-NGODE (tuned) & 8 & 0.032 & 0.033 & [-0.006, +0.008] & 0.074 \\
 \bottomrule\end{tabular}\end{table}

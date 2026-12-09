@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from calibration import plot_calibration
+from replay_table import render_feedback
 
 HERE=Path(__file__).resolve().parent
 RESULTS=HERE.parent/"results"
@@ -131,15 +132,7 @@ def replay():
     axes[0].set_ylabel("Window (steps)")
     fig.colorbar(image,ax=axes,label="Late pooled AP",shrink=.85)
     save(fig,"heatmap")
-    rows=[]
-    for family in families:
-        for delay in (1,4,8):
-            q=s.query("family==@family and delay==@delay").set_index("memory")
-            r=q.loc["recent_8"]
-            rows.append([family.capitalize(),delay,f"{q.loc['frozen','pooled_ap']:.3f}",f"{r.pooled_ap:.3f}",
-                         f"[{r.delta_vs_frozen_pooled_ap_lower:+.3f}, {r.delta_vs_frozen_pooled_ap_upper:+.3f}]",f"{r.mean_snapshot_ap:.3f}"])
-    table("feedback","Uniform-delay replay in the late period. The recent window uses eight released snapshots. Intervals describe paired changes in pooled AP relative to a delay-matched frozen model.",
-          ["Learner","Delay","Frozen AP","Recent AP","Gain interval","Recent snapshot AP"],rows)
+    render_feedback(s, FOUR, table)
     best=s.query("memory!='frozen'").sort_values("pooled_ap",ascending=False).iloc[0]
     primary=s.query("family=='boosting' and memory=='recent_8'").set_index("delay")
     frozen=s.query("family=='boosting' and memory=='frozen'").set_index("delay")
