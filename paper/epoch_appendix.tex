@@ -1,0 +1,7 @@
+\section{Dynamic classifiers under the extended epoch search}\label{app:epoch-search}
+We used the same validation block to select width, epoch and decision threshold for both protocols. The main protocol scores the checkpoint fitted on steps \TrainSteps{}. The Weber split refits from initialization through the end of validation. Each refit uses the selected width and epoch count and a scaler fitted on its longer training history. Both protocols score the same held-out transactions.
+
+\input{generated/epoch_search}
+\input{generated/epoch_table}
+\input{generated/weber_reference}
+The classifiers use local features and an unweighted training loss. Weber and colleagues also describe class weighting in their graph experiments. These differences limit a comparison with their published result. Each transaction enters ROLAND with a fresh state, so this evaluation cannot establish the value of memory for returning nodes.

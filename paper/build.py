@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from calibration import plot_calibration
+from epoch_table import generate as generate_epoch_appendix
 from replay_table import render_feedback
 
 HERE=Path(__file__).resolve().parent
@@ -17,9 +18,8 @@ THREE=RESULTS/"phase3/tables"
 FOUR=RESULTS/"phase4"
 GEN=HERE/"generated"
 FIG=HERE/"figures"
-COLORS=["#0072B2","#D55E00","#009E73","#7851A9","#A16B00","#333333"]
-NAMES={"forest":"Forest","boosting":"Boosting","full":"MC-NGODE","phase2_logistic":"Logistic",
-       "evolvegcn":"EvolveGCN-H","roland":"ROLAND-GRU"}
+COLORS=["#0072B2","#D55E00","#009E73","#7851A9"]
+NAMES={"forest":"Forest","boosting":"Boosting","full":"MC-NGODE","phase2_logistic":"Logistic"}
 plt.rcParams.update({"font.size":9,"axes.spines.top":False,"axes.spines.right":False,
                      "pdf.fonttype":42,"axes.labelsize":9,"legend.fontsize":8})
 GEN.mkdir(exist_ok=True)
@@ -52,8 +52,6 @@ def fixed():
                 WindowGrid=", ".join(map(str,manifest["windows"]))+" and expanding")
     (GEN/"protocol.tex").write_text("".join("\\newcommand{\\"+k+"}{"+str(v)+"}\n" for k,v in macros.items()))
     metrics=pd.read_csv(THREE/"model_metrics.csv")
-    dynamic=pd.read_csv(FOUR/"dynamic/metrics.csv")
-    metrics=pd.concat([metrics,dynamic],ignore_index=True)
     groups=metrics.groupby(["model","period"])
     averages=groups.mean(numeric_only=True)
     deviations=groups.std(numeric_only=True, ddof=1)
@@ -85,14 +83,12 @@ def fixed():
     table("controls","Matched controls. Differences subtract the second model from the first. Intervals condition on fitted seeds.",
           ["Comparison","Pooled delta","Interval","Snapshot delta"],rows)
     t=pd.read_csv(THREE/"per_step_mean_ap.csv")
-    dynamic_steps=pd.read_csv(FOUR/"dynamic/per_step.csv").pivot_table(index="step",columns="model",values="ap")
-    t=t.join(dynamic_steps,on="step")
     fig,(ax,b)=plt.subplots(2,1,figsize=(6.4,2.45),sharex=True,gridspec_kw={"height_ratios":[2.7,1]},layout="constrained")
-    for (key,title),color,marker in zip(NAMES.items(),COLORS,["o","s","^","D","v","x"]):
+    for (key,title),color,marker in zip(NAMES.items(),COLORS,["o","s","^","D"]):
         ax.plot(t.step,t[key],label=title,color=color,marker=marker,ms=3,lw=1.3)
     ax.plot(t.step,t.prevalence,color=".35",ls=":",label="Prevalence")
     ax.set_ylabel("Snapshot AP")
-    ax.legend(ncol=4,loc="upper center",bbox_to_anchor=(.5,1.55),frameon=False)
+    ax.legend(ncol=5,loc="upper center",bbox_to_anchor=(.5,1.39),frameon=False)
     b.bar(t.step,t.positives,color=["#D55E00" if n<10 else "#808080" for n in t.positives])
     scarce=t.loc[t.positives.lt(10)]
     for axis in (ax,b):
@@ -181,6 +177,7 @@ def replay():
 
 
 if __name__=="__main__":
+    generate_epoch_appendix()
     fixed()
     if "fixed" not in sys.argv:
         replay()

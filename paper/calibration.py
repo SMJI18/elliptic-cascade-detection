@@ -17,13 +17,11 @@ def plot_calibration(results, names, colors):
         "phase2_logistic": ("phase2", "logistic"),
         "forest": ("phase3/baselines", "forest"),
         "boosting": ("phase3/baselines", "boosting"),
-        "evolvegcn": ("phase4/dynamic", "evolvegcn"),
-        "roland": ("phase4/dynamic", "roland"),
     }
     fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.7), sharey=True)
     fig.subplots_adjust(bottom=.34, left=.09, right=.98, top=.90, wspace=.13)
     rows = []
-    for (model, title), color, marker in zip(names.items(), colors, ["o", "s", "^", "D", "v", "x"], strict=True):
+    for (model, title), color, marker in zip(names.items(), colors, ["o", "s", "^", "D"], strict=True):
         directory, prefix = sources[model]
         scores = pd.concat([
             pd.read_csv(results / directory / f"{prefix}_{seed}.csv.gz",

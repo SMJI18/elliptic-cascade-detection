@@ -5,6 +5,8 @@ Run from the repository root with Python 3.11, the versions in requirements-phas
 ```sh
 python phase4_stats.py
 python phase4_replay_tuning.py report
+python phase4_epoch_search.py report
+python paper/weber_reference.py
 python phase4_control_intervals.py
 python paper/build.py
 tectonic paper/main.tex

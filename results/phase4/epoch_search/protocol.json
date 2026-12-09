@@ -1,0 +1,32 @@
+{
+  "initial_limit": 100,
+  "extension": 25,
+  "post_peak": 12,
+  "widths": [
+    16,
+    32
+  ],
+  "seeds": [
+    7,
+    13,
+    21,
+    42,
+    99
+  ],
+  "main_train": [
+    1,
+    29
+  ],
+  "validation": [
+    30,
+    34
+  ],
+  "weber_refit": [
+    1,
+    34
+  ],
+  "test": [
+    35,
+    49
+  ]
+}

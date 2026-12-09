@@ -62,7 +62,7 @@ For paired comparisons we match seeds and sample contiguous snapshot blocks with
 
 \section{Frozen-model results}
 \input{generated/main_results}
-Table~\ref{tab:main_results} shows how the frozen models ranked known illicit transactions. Forest led on pooled AP. Boosting led on mean snapshot AP. Both beat MC-NGODE on both measures. EvolveGCN-H also scored below logistic regression on pooled AP.
+Table~\ref{tab:main_results} shows how the frozen models ranked known illicit transactions. Forest led on pooled AP. Boosting led on mean snapshot AP. Both beat MC-NGODE on both measures. EvolveGCN-H and ROLAND-GRU still trailed the local tree models after the extended search. Their validation peaks lay inside the search range, but we could not establish training convergence. Appendix~\ref{app:epoch-search} reports these runs.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.94\linewidth,height=.245\textheight,keepaspectratio]{figures/timeline.pdf}
@@ -132,6 +132,8 @@ The local forest gave the strongest pooled ranking across the full Elliptic test
 \appendix
 \section{Snapshot weighting in the control comparisons}\label{app:blocks}
 \input{interval}
+
+\input{epoch_appendix}
 
 \clearpage
 \bibliographystyle{plain}
